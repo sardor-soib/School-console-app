@@ -94,7 +94,7 @@ public class GroupDaoImpl implements GroupDao {
 			resultSet.next();
 			return new Group(resultSet.getInt("id"), resultSet.getString("name"));
 		} catch (SQLException e) {
-			logger.log(Level.SEVERE, "Error updating group: " + e.getMessage());
+			logger.log(Level.SEVERE, "Error updating group: {0}", e.getMessage());
 			throw new DAOException();
 		}
 	}
@@ -108,7 +108,7 @@ public class GroupDaoImpl implements GroupDao {
 			statement.setInt(1, id);
 			statement.executeUpdate();
 		} catch (SQLException e) {
-			logger.log(Level.SEVERE, "Error deleting group: " + e.getMessage());
+			logger.log(Level.SEVERE, "Error deleting group: {0}", e.getMessage());
 			throw new DAOException();
 		}
 	}

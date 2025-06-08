@@ -9,38 +9,43 @@ import ua.foxminded.schoolconsoleapp.dao.*;
 
 public class SchoolManagerImpl {
 
-	private static Logger log = Logger.getLogger(SchoolManagerImpl.class.getName());
+	private static Logger logger = Logger.getLogger(SchoolManagerImpl.class.getName());
 	List<Student> students = null;
 	List<Course> courses = null;
 	List<Group> groups = null;
 
+	Random random = new Random();
+
 	public SchoolManagerImpl() throws DAOException {
-		log.log(Level.INFO, "Initializing School Manager");
+		logger.log(Level.INFO, "Initializing School Manager");
 		try {
 			students = DataBaseFiller.initializeStudents();
 			courses = DataBaseFiller.initializeCourses();
 			groups = DataBaseFiller.initializeGroups();
-			log.log(Level.INFO, "Database filled successfully");
+			logger.log(Level.INFO, "Database filled successfully");
 		} catch (DAOException e) {
-			log.log(Level.SEVERE, "Error filling the database", e);
+			logger.log(Level.SEVERE, "Error filling the database", e);
 			throw new DAOException();
 		}
-		log.log(Level.INFO, "School Manager initialized successfully");
+		logger.log(Level.INFO, "School Manager initialized successfully");
 	}
 
-	public void run() {
-		StudentCourseDao studentCourseDao = new StudentCourseDaoImpl();
-		log.log(Level.INFO, "School Manager is running");
+	public void run() throws DAOException {
+		logger.log(Level.INFO, "School Manager is running");
 		try {
-			log.log(Level.INFO, "Assigning courses to students");
-			Random random = new Random(3);
-			
+			logger.log(Level.INFO, "Assigning students to courses and groups");
 			for (Student student : students) {
+				for (int i = 0; i < random.nextInt(3) + 1; i++) {
+					Course course = courses.get(random.nextInt(courses.size()));
+					student.assignToCourse(course);
+					logger.log(Level.INFO, String.format("Course %d assigned to student %d", course.getId(), student.getId()));
+				}
 				
+				Group group = groups.get(random.nextInt(groups.size()));
 			}
 
-		} catch (Exception e) {
-			log.log(Level.SEVERE, "An error occurred while running the School Manager", e);
+		} catch (DAOException e) {
+			logger.log(Level.SEVERE, "An error occurred while running the School Manager", e);
 		}
 
 	}

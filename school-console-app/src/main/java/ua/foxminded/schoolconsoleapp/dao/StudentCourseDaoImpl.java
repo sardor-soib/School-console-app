@@ -13,7 +13,7 @@ public class StudentCourseDaoImpl implements StudentCourseDao {
 
 	Logger logger = Logger.getLogger(StudentCourseDaoImpl.class.getName());
 
-	public void assignCourseToStudent(Student student, Course course) throws DAOException {
+	public void assignToCourse(Student student, Course course) throws DAOException {
 
 		String sql = "INSERT INTO student_courses (student_id, course_id) VALUES (?, ?) ON CONFLICT DO NOTHING";
 
