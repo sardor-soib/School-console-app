@@ -6,18 +6,22 @@ import java.util.logging.Logger;
 import ua.foxminded.schoolconsoleapp.dao.DAOException;
 import ua.foxminded.schoolconsoleapp.dao.StudentCourseDao;
 import ua.foxminded.schoolconsoleapp.dao.StudentCourseDaoImpl;
+import ua.foxminded.schoolconsoleapp.dao.StudentDaoImpl;
+import ua.foxminded.schoolconsoleapp.dao.StudentDao;
 
 public class Student {
 
 	Logger logger = Logger.getLogger(Student.class.getName());
 
 	private int id;
-	private String name;
+	private String firstName;
+	private String lastName;
 	private int groupId;
 
-	public Student(int id, String name) {
+	public Student(int id, String fristName, String lastName) {
 		this.id = id;
-		this.name = name;
+		this.firstName = fristName;
+		this.setLastName(lastName);
 	}
 
 	public void assignToCourse(Course course) throws DAOException {
@@ -32,7 +36,14 @@ public class Student {
 	}
 
 	public void assignToGroup(Group group) throws DAOException {
-		this.groupId = group.getId();
+		StudentDao studentDao = new StudentDaoImpl();
+		try {
+			this.groupId = group.getId();
+			studentDao.assignToGroup(this.id, group.getId());
+		} catch (Exception e) {
+			logger.log(Level.SEVERE, "Error while assigning student to group", e);
+			throw new DAOException();
+		}
 	}
 
 	public int getId() {
@@ -43,11 +54,19 @@ public class Student {
 		this.id = id;
 	}
 
-	public String getName() {
-		return name;
+	public String getFirstName() {
+		return firstName;
 	}
 
-	public void setName(String name) {
-		this.name = name;
+	public void setFirstName(String firstName) {
+		this.firstName = firstName;
+	}
+
+	public String getLastName() {
+		return lastName;
+	}
+
+	public void setLastName(String lastName) {
+		this.lastName = lastName;
 	}
 }

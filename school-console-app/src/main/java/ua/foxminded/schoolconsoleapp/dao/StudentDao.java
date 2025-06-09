@@ -4,9 +4,10 @@ import java.util.List;
 import ua.foxminded.schoolconsoleapp.domain.Student;
 
 public interface StudentDao {
-    Student create(String name) throws DAOException;
+    Student create(String firstName, String lastName) throws DAOException;
     Student getByID(int id) throws DAOException;
-    List<Student> findByName(String name) throws DAOException;
-    Student update(int id, String name) throws DAOException;
+    List<Student> findByNameCriteria(String criteria) throws DAOException;
+    Student update(int id, String firstName, String lastName) throws DAOException;
+    void assignToGroup(int studentId, int groupId) throws DAOException;
     void delete(int id) throws DAOException;
 }

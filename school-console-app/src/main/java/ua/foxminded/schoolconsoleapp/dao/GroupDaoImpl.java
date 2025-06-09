@@ -17,7 +17,7 @@ public class GroupDaoImpl implements GroupDao {
 	static final Logger logger = Logger.getLogger(GroupDaoImpl.class.getName());
 
 	public Group create(String name) throws DAOException {
-		String sql = "INSERT INTO groups (name) VALUES (?)";
+		String sql = "INSERT INTO groups (group_name) VALUES (?)";
 		
 
 		logger.log(Level.INFO, "Creating group: {0}", name);
@@ -27,7 +27,7 @@ public class GroupDaoImpl implements GroupDao {
 			statement.executeUpdate();
 			ResultSet resultSet = statement.getGeneratedKeys();
 			resultSet.next();
-			return new Group(resultSet.getInt("id"), resultSet.getString("name"));
+			return new Group(resultSet.getInt("group_id"), resultSet.getString("group_name"));
 		} catch (SQLException e) {
 			logger.severe("Error creating group: " + e.getMessage());
 			throw new DAOException();
@@ -35,7 +35,7 @@ public class GroupDaoImpl implements GroupDao {
 	}
 
 	public Group getByID(int id) throws DAOException {
-		String sql = "SELECT id, name FROM groups WHERE id = ?";
+		String sql = "SELECT group_id, group_name FROM groups WHERE id = ?";
 		ResultSet resultSet = null;
 
 		logger.log(Level.INFO, "Retrieving group with ID: {0}", id);
@@ -44,7 +44,7 @@ public class GroupDaoImpl implements GroupDao {
 			statement.setInt(1, id);
 			resultSet = statement.executeQuery();
 			if (resultSet.next()) {
-				return new Group(resultSet.getInt("id"), resultSet.getString("name"));
+				return new Group(resultSet.getInt("group_id"), resultSet.getString("group_name"));
 			}
 		} catch (SQLException e) {
 			logger.severe("Error retrieving group: " + e.getMessage());
@@ -62,17 +62,17 @@ public class GroupDaoImpl implements GroupDao {
 		return new Group(id, "");
 	}
 
-	public List<Group> findByName(String name) throws DAOException {
+	public List<Group> findByNameCriteria(String criteria) throws DAOException {
 		List<Group> groups = new ArrayList<>();
-		String sql = "SELECT id, name FROM groups WHERE name = ?";
+		String sql = "SELECT group_id, group_name FROM groups WHERE group_name = %?%";
 
-		logger.log(Level.INFO, "Retrieving groups with name: {0}", name);
+		logger.log(Level.INFO, "Retrieving groups with citeria: {0}", criteria);
 		try (Connection connection = DaoFactory.getConnection();
 				PreparedStatement statement = connection.prepareStatement(sql)) {
-			statement.setString(1, name);
+			statement.setString(1, criteria);
 			ResultSet resultSet = statement.executeQuery();
 			while (resultSet.next()) {
-				groups.add(new Group(resultSet.getInt("id"), resultSet.getString("name")));
+				groups.add(new Group(resultSet.getInt("group_id"), resultSet.getString("group_name")));
 			}
 		} catch (SQLException e) {
 			logger.severe("Error searching groups by name: " + e.getMessage());
@@ -82,7 +82,7 @@ public class GroupDaoImpl implements GroupDao {
 	}
 
 	public Group update(int id, String name) throws DAOException {
-		String sql = "UPDATE groups SET name = ? WHERE id = ?";
+		String sql = "UPDATE groups SET group_name = ? WHERE group_id = ?";
 
 		logger.log(Level.INFO, "Updating group: {0}", name);
 		try (Connection connection = DaoFactory.getConnection();
@@ -92,7 +92,7 @@ public class GroupDaoImpl implements GroupDao {
 			statement.executeUpdate();
 			ResultSet resultSet = statement.getGeneratedKeys();
 			resultSet.next();
-			return new Group(resultSet.getInt("id"), resultSet.getString("name"));
+			return new Group(resultSet.getInt("group_id"), resultSet.getString("group_name"));
 		} catch (SQLException e) {
 			logger.log(Level.SEVERE, "Error updating group: {0}", e.getMessage());
 			throw new DAOException();
@@ -100,7 +100,7 @@ public class GroupDaoImpl implements GroupDao {
 	}
 
 	public void delete(int id) throws DAOException {
-		String sql = "DELETE FROM groups WHERE id = ?";
+		String sql = "DELETE FROM groups WHERE group_id = ?";
 
 		logger.log(Level.INFO, "Deleting group: {0}", id);
 		try (Connection connection = DaoFactory.getConnection();

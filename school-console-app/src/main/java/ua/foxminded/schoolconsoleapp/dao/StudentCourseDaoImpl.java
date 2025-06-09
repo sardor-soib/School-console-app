@@ -15,7 +15,7 @@ public class StudentCourseDaoImpl implements StudentCourseDao {
 
 	public void assignToCourse(Student student, Course course) throws DAOException {
 
-		String sql = "INSERT INTO student_courses (student_id, course_id) VALUES (?, ?) ON CONFLICT DO NOTHING";
+		String sql = "INSERT INTO students_courses (student_id, course_id) VALUES (?, ?) ON CONFLICT DO NOTHING";
 
 		logger.info("Assigning student ID: " + student.getId() + " to course ID: " + course.getId());
 		try (Connection connection = DaoFactory.getConnection();
