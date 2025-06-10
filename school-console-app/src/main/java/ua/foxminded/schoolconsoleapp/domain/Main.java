@@ -1,20 +1,20 @@
 package ua.foxminded.schoolconsoleapp.domain;
 
-import java.util.logging.Level;
-import java.util.logging.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import ua.foxminded.schoolconsoleapp.dao.DAOException;
 
 public class Main {
-	
-	static Logger logger = Logger.getLogger(Main.class.getName());
+
+	private static Logger logger = LoggerFactory.getLogger(Main.class);
 
 	public static void main(String[] args) throws DAOException {
 		try {
 			SchoolManager schoolManager = new SchoolManagerImpl();
 			schoolManager.run();
-		}catch(DAOException e) {
-			logger.log(Level.SEVERE,"Error initializing school manager: " + e.getMessage());
+		} catch (DAOException e) {
+			logger.error("Error initializing school manager", e);
 		}
 
 	}

@@ -7,21 +7,25 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.logging.Level;
-import java.util.logging.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import ua.foxminded.schoolconsoleapp.domain.Course;
 
 public class CourseDaoImpl {
 
-	static final Logger logger = Logger.getLogger(CourseDaoImpl.class.getName());
+	private static Logger logger = LoggerFactory.getLogger(CourseDaoImpl.class);
+	
+	private static final String COURSE_ID = "course_id";
+	private static final String COURSE_NAME = "course_name";
+	private static final String COURSE_DESCRIPTION = "course_description";
 
 	public Course create(String name, String description) throws DAOException {
 		String sql = "INSERT INTO courses (course_name, course_description) VALUES (?, ?)";
 		ResultSet resultSet = null;
 		Course course = null;
 
-		logger.log(Level.INFO, "Creating course: {0}", name);
+		logger.trace("Creating course with name: {}, description: {}", name, description);
 		try (Connection connection = DaoFactory.getConnection();
 				PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
@@ -30,10 +34,10 @@ public class CourseDaoImpl {
 			statement.executeUpdate();
 			resultSet = statement.getGeneratedKeys();
 			resultSet.next();
-			course = new Course(resultSet.getInt("course_id"), resultSet.getString("course_name"),
-					resultSet.getString("course_description"));
+			course = new Course(resultSet.getInt(COURSE_ID), resultSet.getString(COURSE_NAME),
+					resultSet.getString(COURSE_DESCRIPTION));
 		} catch (SQLException e) {
-			logger.severe("Error creating course: " + e.getMessage());
+			logger.error("Error creating course", e);
 			throw new DAOException();
 		}
 		return course; // Returns the created course with ID
@@ -42,17 +46,17 @@ public class CourseDaoImpl {
 	public Course getByID(int id) throws DAOException {
 		String sql = "SELECT course_id, course_name, course_description FROM courses WHERE id = ?";
 		ResultSet resultSet = null;
-		logger.log(Level.INFO, "Retrieving course with ID: {0}", id);
+		logger.trace("Retrieving course with ID: {}", id);
 		try (Connection connection = DaoFactory.getConnection();
 				PreparedStatement statement = connection.prepareStatement(sql)) {
 			statement.setInt(1, id);
 			resultSet = statement.executeQuery();
 			if (resultSet.next()) {
-				return new Course(resultSet.getInt("course_id"), resultSet.getString("course_name"),
-						resultSet.getString("description"));
+				return new Course(resultSet.getInt(COURSE_ID), resultSet.getString(COURSE_NAME),
+						resultSet.getString(COURSE_DESCRIPTION));
 			}
 		} catch (SQLException e) {
-			logger.severe("Error retrieving course: " + e.getMessage());
+			logger.error("Error retrieving course by ID", e);
 			throw new DAOException();
 		} finally {
 			try {
@@ -60,27 +64,28 @@ public class CourseDaoImpl {
 					resultSet.close();
 				}
 			} catch (SQLException e) {
-				logger.severe("Error closing ResultSet: " + e.getMessage());
+				logger.error("Error closing ResultSet", e);
 			}
 		}
-		logger.log(Level.INFO, "No course found with ID: {0}", id);
-		return null;
+		logger.trace("No course found with ID: {}", id);
+		return new Course(0, "", ""); // Return an empty course if not found
 	}
 
 	public List<Course> findByNameCriteria(String criteria) throws DAOException {
 		List<Course> courses = new ArrayList<>();
 		String sql = "SELECT course_id, course_name, course_description FROM courses WHERE course_name LIKE = %?%";
-		logger.log(Level.INFO, "Retrieving courses for criteria: {0}", criteria);
+		
+		logger.trace("Searching courses by name with criteria: {}", criteria);
 		try (Connection connection = DaoFactory.getConnection();
 				PreparedStatement statement = connection.prepareStatement(sql)) {
 			statement.setString(1, criteria);
 			ResultSet resultSet = statement.executeQuery();
 			while (resultSet.next()) {
-				courses.add(new Course(resultSet.getInt("course_id"), resultSet.getString("course_name"),
-						resultSet.getString("description")));
+				courses.add(new Course(resultSet.getInt(COURSE_ID), resultSet.getString(COURSE_NAME),
+						resultSet.getString(COURSE_DESCRIPTION)));
 			}
 		} catch (SQLException e) {
-			logger.severe("Error searching courses by name: " + e.getMessage());
+			logger.error("Error searching courses by name", e);
 			throw new DAOException();
 		}
 		return courses;
@@ -89,7 +94,7 @@ public class CourseDaoImpl {
 	public Course update(int id, String name, String description) throws DAOException {
 		String sql = "UPDATE courses SET course_name = ?, course_description = ? WHERE course_id = ?";
 		ResultSet resultSet = null;
-		logger.log(Level.INFO, "Updating course: {0}", name);
+		logger.trace("Updating course with ID: {}, name: {}, description: {}", id, name, description);
 		try (Connection connection = DaoFactory.getConnection();
 				PreparedStatement statement = connection.prepareStatement(sql)) {
 			statement.setString(1, name);
@@ -98,23 +103,23 @@ public class CourseDaoImpl {
 			statement.executeUpdate();
 			resultSet = statement.getGeneratedKeys();
 			resultSet.next();
-			return new Course(resultSet.getInt("course_id"), resultSet.getString("course_name"),
-					resultSet.getString("course_description"));
+			return new Course(resultSet.getInt(COURSE_ID), resultSet.getString(COURSE_NAME),
+					resultSet.getString(COURSE_DESCRIPTION));
 		} catch (SQLException e) {
-			logger.severe("Error updating course: " + e.getMessage());
+			logger.error("Error updating course", e);
 			throw new DAOException();
 		}
 	}
 
 	public void delete(int id) throws DAOException {
 		String sql = "DELETE FROM courses WHERE course_id = ?";
-		logger.log(Level.INFO, "Deleting course: {0}", id);
+		logger.trace("Deleting course with ID: {}", id);
 		try (Connection connection = DaoFactory.getConnection();
 				PreparedStatement statement = connection.prepareStatement(sql)) {
 			statement.setInt(1, id);
 			statement.executeUpdate();
 		} catch (SQLException e) {
-			logger.severe("Error deleting course: " + e.getMessage());
+			logger.error("Error deleting course with ID", e);
 			throw new DAOException();
 		}
 	}

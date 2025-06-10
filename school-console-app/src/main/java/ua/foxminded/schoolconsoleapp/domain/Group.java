@@ -1,7 +1,8 @@
 package ua.foxminded.schoolconsoleapp.domain;
 
-public class Group {
 
+public class Group {
+	
 	private int id;
 	private String name;
 

@@ -3,14 +3,13 @@ package ua.foxminded.schoolconsoleapp.dao;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 import org.apache.ibatis.jdbc.ScriptRunner;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import ua.foxminded.schoolconsoleapp.domain.Course;
 import ua.foxminded.schoolconsoleapp.domain.Group;
@@ -22,8 +21,9 @@ public class DatabaseFacade {
 		throw new IllegalStateException("Utility class");
 	}
 
-	private static Logger logger = Logger.getLogger(DatabaseFacade.class.getName());
-
+	private static Logger logger = LoggerFactory.getLogger(DatabaseFacade.class);
+	
+	
 	private static String[] groupNames = { "AB-12", "CD-34", "EF-56", "GH-78", "IJ-90", "KL-21", "MN-43", "OP-65",
 			"QR-87", "ST-09" };
 
@@ -43,13 +43,11 @@ public class DatabaseFacade {
 	public static void initializeTables() throws DAOException {
 
 		ScriptRunner scriptRunner = null;
-		String sql = "SET search_path TO school;";
 
 		try (Connection connection = DaoFactory.getConnection();
-				PreparedStatement statement = connection.prepareStatement(sql);
-					BufferedReader reader = new BufferedReader(new FileReader("src/main/resources/table-creation.sql"));) {
-			logger.log(Level.INFO, "Filling the database with initial data");
-			statement.execute();
+					BufferedReader reader = new BufferedReader(new FileReader("src/main/resources/table_creation.sql"));) {
+			
+			logger.trace("Filling the database with initial data");
 			scriptRunner = new ScriptRunner(connection);
 			scriptRunner.runScript(reader);
 
@@ -61,7 +59,7 @@ public class DatabaseFacade {
 					scriptRunner.closeConnection();
 				}
 			} catch (Exception e) {
-				logger.log(Level.SEVERE, "Error closing ScriptRunner connection", e);
+				logger.error("Error closing ScriptRunner connection", e);
 			}
 		}
 	}
@@ -79,7 +77,7 @@ public class DatabaseFacade {
 				students.add(studentDao.create(firstName, lastName));
 				
 			} catch (DAOException e) {
-				logger.log(Level.SEVERE, "Error initializing students: {0}", e.getMessage());
+				logger.error("Error initializing students", e);
 				throw new DAOException();
 			}
 		}
@@ -90,12 +88,12 @@ public class DatabaseFacade {
 		CourseDaoImpl courseDao = new CourseDaoImpl();
 		List<Course> courseList = new ArrayList<>(10);
 
-		logger.info("Initializing courses...");
+		logger.trace("Initializing courses...");
 		for (String courseName : courses) {
 			try {
 				courseList.add(courseDao.create(courseName, "Description for " + courseName));
 			} catch (DAOException e) {
-				logger.log(Level.SEVERE, "Error creating course: {0}", e.getMessage());
+				logger.error("Error creating course", e);
 				throw new DAOException();
 			}
 		}
@@ -105,14 +103,16 @@ public class DatabaseFacade {
 	public static List<Group> initializeGroups() throws DAOException {
 		GroupDaoImpl groupDao = new GroupDaoImpl();
 		List<Group> groupList = new ArrayList<>(10);
+		
+		logger.trace("Initializing groups...");
 
 		for (String groupName : groupNames) {
-			logger.log(Level.INFO, "Creating group: {0}", groupName);
+			logger.trace("Creating group: {}", groupName);
 			try {
 				groupList.add(groupDao.create(groupName));
 			} catch (DAOException e) {
 
-				logger.log(Level.SEVERE, "Error creating course: {0}", e.getMessage());
+				logger.error("Error creating group", e);
 				throw new DAOException();
 			}
 		}

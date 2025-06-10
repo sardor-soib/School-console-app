@@ -1,7 +1,7 @@
 package ua.foxminded.schoolconsoleapp.domain;
 
-import java.util.logging.Level;
-import java.util.logging.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import ua.foxminded.schoolconsoleapp.dao.DAOException;
 import ua.foxminded.schoolconsoleapp.dao.StudentCourseDao;
@@ -11,8 +11,8 @@ import ua.foxminded.schoolconsoleapp.dao.StudentDao;
 
 public class Student {
 
-	Logger logger = Logger.getLogger(Student.class.getName());
-
+	private static Logger logger = LoggerFactory.getLogger(Student.class);
+	
 	private int id;
 	private String firstName;
 	private String lastName;
@@ -30,7 +30,7 @@ public class Student {
 		try {
 			studentCourseDao.assignToCourse(this, course);
 		} catch (DAOException e) {
-			logger.log(Level.SEVERE, "Error while assigning student to course", e);
+			logger.error("Error while assigning student to course", e);
 			throw new DAOException();
 		}
 	}
@@ -41,7 +41,7 @@ public class Student {
 			this.groupId = group.getId();
 			studentDao.assignToGroup(this.id, group.getId());
 		} catch (Exception e) {
-			logger.log(Level.SEVERE, "Error while assigning student to group", e);
+			logger.error("Error while assigning student to group", e);
 			throw new DAOException();
 		}
 	}
@@ -68,5 +68,9 @@ public class Student {
 
 	public void setLastName(String lastName) {
 		this.lastName = lastName;
+	}
+
+	public int getGroupId() {
+		return groupId;
 	}
 }
