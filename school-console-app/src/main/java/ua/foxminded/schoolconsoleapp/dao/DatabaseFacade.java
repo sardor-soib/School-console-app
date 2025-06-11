@@ -45,7 +45,7 @@ public class DatabaseFacade {
 		ScriptRunner scriptRunner = null;
 
 		try (Connection connection = DaoFactory.getConnection();
-					BufferedReader reader = new BufferedReader(new FileReader("src/main/resources/table-creation.sql"));) {
+					BufferedReader reader = new BufferedReader(new FileReader("src/main/resources/table_creation.sql"));) {
 			
 			logger.trace("Filling the database with initial data");
 			scriptRunner = new ScriptRunner(connection);

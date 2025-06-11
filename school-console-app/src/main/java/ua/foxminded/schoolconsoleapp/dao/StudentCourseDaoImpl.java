@@ -32,7 +32,7 @@ public class StudentCourseDaoImpl implements StudentCourseDao {
 
 		String sql = "INSERT INTO students_courses (student_id, course_id) VALUES (?, ?) ON CONFLICT DO NOTHING";
 
-		logger.info("Assigning student with ID {} to course with ID {}", studentId, courseId);
+		logger.trace("Assigning student with ID {} to course with ID {}", studentId, courseId);
 		try (Connection connection = DaoFactory.getConnection();
 				PreparedStatement statement = connection.prepareStatement(sql)) {
 			statement.setInt(1, studentId);
