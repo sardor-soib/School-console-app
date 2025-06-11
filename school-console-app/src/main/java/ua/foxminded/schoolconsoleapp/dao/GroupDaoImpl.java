@@ -21,26 +21,34 @@ public class GroupDaoImpl implements GroupDao {
 	private static final String GROUP_ID = "group_id";
 	private static final String GROUP_NAME = "group_name";
 
-
 	public Group create(String name) throws DAOException {
 		String sql = "INSERT INTO groups (group_name) VALUES (?)";
+		ResultSet resultSet = null;
 
 		logger.trace("Creating group with name: {}", name);
 		try (Connection connection = DaoFactory.getConnection();
 				PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 			statement.setString(1, name);
 			statement.executeUpdate();
-			ResultSet resultSet = statement.getGeneratedKeys();
+			resultSet = statement.getGeneratedKeys();
 			resultSet.next();
 			return new Group(resultSet.getInt(GROUP_ID), resultSet.getString(GROUP_NAME));
 		} catch (SQLException e) {
 			logger.error("Error creating group: {}", e.getMessage());
 			throw new DAOException();
+		} finally {
+			try {
+				if (resultSet != null) {
+					resultSet.close();
+				}
+			} catch (SQLException e) {
+				logger.error("Error closing ResultSet", e);
+			}
 		}
 	}
 
 	public Group getByID(int id) throws DAOException {
-		String sql = "SELECT group_id, group_name FROM groups WHERE id = ?";
+		String sql = "SELECT group_id, group_name FROM groups WHERE group_id = ?";
 		ResultSet resultSet = null;
 
 		logger.trace("Retrieving group with ID: {}", id);
@@ -69,7 +77,7 @@ public class GroupDaoImpl implements GroupDao {
 
 	public List<Group> findByNameCriteria(String criteria) throws DAOException {
 		List<Group> groups = new ArrayList<>();
-		String sql = "SELECT group_id, group_name FROM groups WHERE group_name = %?%";
+		String sql = "SELECT group_id, group_name FROM groups WHERE group_name LIKE %?%";
 
 		logger.trace("Searching groups by name criteria: {}", criteria);
 		try (Connection connection = DaoFactory.getConnection();
@@ -95,9 +103,7 @@ public class GroupDaoImpl implements GroupDao {
 			statement.setString(1, name);
 			statement.setInt(2, id);
 			statement.executeUpdate();
-			ResultSet resultSet = statement.getGeneratedKeys();
-			resultSet.next();
-			return new Group(resultSet.getInt(GROUP_ID), resultSet.getString(GROUP_NAME));
+			return new Group(id, name);
 		} catch (SQLException e) {
 			logger.error("Error updating group", e);
 			throw new DAOException();
@@ -118,17 +124,15 @@ public class GroupDaoImpl implements GroupDao {
 		}
 	}
 
-	public Map<Group, Integer> findGroupsWithStudentCount(int count) throws SQLException, DAOException {
+	public Map<Group, Integer> findGroupByStudentCount(int count) throws SQLException, DAOException {
 
 		Map<Group, Integer> groupsWithStudentCount = new HashMap<>();
 
-		String sql = """
-				SELECT g.group_id, g.group_name, COUNT(s.student_id) AS student_count
-				FROM groups g
-				LEFT JOIN students s ON g.group_id = s.group_id
-				GROUP BY g.group_id, g.group_name
-				HAVING COUNT(s.student_id) <= ?;
-				""";
+		String sql = "SELECT g.group_id, g.group_name, COUNT(s.student_id) AS student_count " + 
+		"FROM groups g " + 
+		"LEFT JOIN students s ON g.group_id = s.group_id " + 
+		"GROUP BY g.group_id, g.group_name "+ 
+		"HAVING COUNT(s.student_id) <= ?;";
 
 		try (Connection connection = DaoFactory.getConnection();
 				PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -140,8 +144,7 @@ public class GroupDaoImpl implements GroupDao {
 				String groupName = resultSet.getString(GROUP_NAME);
 				int studentCount = resultSet.getInt("student_count");
 
-				Group group = new Group(groupId, groupName);
-				groupsWithStudentCount.put(group, studentCount);
+				groupsWithStudentCount.put(new Group(groupId, groupName), studentCount);
 			}
 		} catch (SQLException e) {
 			logger.error("Error retrieving groups with student count", e);
@@ -149,4 +152,5 @@ public class GroupDaoImpl implements GroupDao {
 		}
 		return groupsWithStudentCount;
 	}
+
 }

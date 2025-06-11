@@ -22,7 +22,7 @@ public class StudentDaoImpl implements StudentDao {
 
 	public Student create(String firstName, String lastName) throws DAOException {
 
-		String sql = "insert into students (first_name, last_name) values (?, ?);";
+		String sql = "INSERT INTO students (first_name, last_name) values (?, ?);";
 		ResultSet resultSet = null;
 		Student student = null;
 
@@ -31,11 +31,10 @@ public class StudentDaoImpl implements StudentDao {
 				PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 			statement.setString(1, firstName);
 			statement.setString(2, lastName);
-			statement.execute();
+			statement.executeUpdate();
 			resultSet = statement.getGeneratedKeys();
 			resultSet.next();
-			student = new Student(resultSet.getInt(STUDENT_ID), resultSet.getString(FIRST_NAME),
-					resultSet.getString(LAST_NAME));
+			student = new Student(resultSet.getInt(STUDENT_ID), firstName, lastName);
 			logger.trace("Student created with ID: {}", student.getId());
 		} catch (SQLException e) {
 			logger.error("Error creating student", e);
@@ -53,7 +52,7 @@ public class StudentDaoImpl implements StudentDao {
 	}
 
 	public Student getByID(int id) throws DAOException {
-		String sql = "SELECT student_id, student_name FROM students WHERE student_id = ?";
+		String sql = "SELECT student_id, first_name, last_name FROM students WHERE student_id = ?";
 		ResultSet resultSet = null;
 
 		logger.trace("Retrieving student with ID: {}", id);
@@ -62,8 +61,8 @@ public class StudentDaoImpl implements StudentDao {
 			statement.setInt(1, id);
 			resultSet = statement.executeQuery();
 			if (resultSet.next()) {
-				return new Student(resultSet.getInt("id"), resultSet.getString("firstName"),
-						resultSet.getString("lastName"));
+				return new Student(resultSet.getInt(STUDENT_ID), resultSet.getString(FIRST_NAME),
+						resultSet.getString(LAST_NAME));
 			}
 		} catch (SQLException e) {
 			logger.error("Error retrieving student", e);
@@ -84,13 +83,14 @@ public class StudentDaoImpl implements StudentDao {
 
 	public List<Student> findByNameCriteria(String criteria) throws DAOException {
 		List<Student> students = new ArrayList<>();
-		String sql = "SELECT student_id, student_name FROM students WHERE first_name LIKE %?% OR last_name LIKE %?%";
+		String sql = "SELECT student_id, student_name FROM students WHERE first_name LIKE ? OR last_name LIKE ?";
+		ResultSet resultSet = null;
 
 		logger.trace("Retrieving students with criteria: {}", criteria);
 		try (Connection connection = DaoFactory.getConnection();
 				PreparedStatement statement = connection.prepareStatement(sql)) {
-			statement.setString(1, criteria);
-			ResultSet resultSet = statement.executeQuery();
+			statement.setString(1, "%" + criteria + "%");
+			resultSet = statement.executeQuery();
 			while (resultSet.next()) {
 				students.add(new Student(resultSet.getInt(STUDENT_ID), resultSet.getString(FIRST_NAME),
 						resultSet.getString(LAST_NAME)));
@@ -98,12 +98,20 @@ public class StudentDaoImpl implements StudentDao {
 		} catch (SQLException e) {
 			logger.error("Error searching students by name", e);
 			throw new DAOException();
+		}finally {
+			try {
+				if (resultSet != null) {
+					resultSet.close();
+				}
+			} catch (SQLException e) {
+				logger.error("Cannot close ResultSet", e);
+			}
 		}
 		return students; // Returns an empty list if no student found
 	}
 
 	public Student update(int id, String firstName, String lastName) throws DAOException {
-		String sql = "UPDATE students SET first_name = ? last_name = ? WHERE student_id = ?";
+		String sql = "UPDATE students SET first_name = ?, last_name = ? WHERE student_id = ?";
 
 		logger.trace("Updating student: {} {}", firstName, lastName);
 		try (Connection connection = DaoFactory.getConnection();
@@ -112,10 +120,7 @@ public class StudentDaoImpl implements StudentDao {
 			statement.setString(2, lastName);
 			statement.setInt(3, id);
 			statement.executeUpdate();
-			ResultSet resultSet = statement.getGeneratedKeys();
-			resultSet.next();
-			return new Student(resultSet.getInt(STUDENT_ID), resultSet.getString(FIRST_NAME),
-					resultSet.getString(LAST_NAME));
+			return new Student(id, firstName, lastName); // Returns the updated student
 		} catch (SQLException e) {
 			logger.error("Error updating student", e);
 			throw new DAOException();
@@ -151,26 +156,36 @@ public class StudentDaoImpl implements StudentDao {
 		}
 	}
 
-	public List<Student> findStudentsByCourseName(String courseName) throws SQLException {
+	public List<Student> findStudentsByCourseName(String courseName) throws DAOException {
 
 		List<Student> students = new ArrayList<>();
+		ResultSet resultSet = null;
 
-		String sql = """
-				   SELECT s.student_id, s.first_name, s.last_name
-				   FROM students s
-				   JOIN students_courses sc ON s.student_id = sc.student_id
-				   JOIN courses c ON sc.course_id = c.course_id
-				   WHERE c.course_name = ?
-				""";
+		String sql = "SELECT s.student_id, s.first_name, s.last_name "
+		           + "FROM students s "
+		           + "JOIN students_courses sc ON s.student_id = sc.student_id "
+		           + "JOIN courses c ON sc.course_id = c.course_id "
+		           + "WHERE c.course_name = ?";
 
 		logger.trace("Retrieving students for course: {}", courseName);
 		try (Connection connection = DaoFactory.getConnection();
-				PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+				PreparedStatement statement = connection.prepareStatement(sql)) {
 			statement.setString(1, courseName);
-			ResultSet resultSet = statement.executeQuery();
+			resultSet = statement.executeQuery();
 			while (resultSet.next()) {
 				students.add(new Student(resultSet.getInt(STUDENT_ID), resultSet.getString(FIRST_NAME),
 						resultSet.getString(LAST_NAME)));
+			}
+		}catch (SQLException e) {
+			logger.error("Error retrieving students by course name", e);
+			throw new DAOException();
+		} finally {
+			try {
+				if (resultSet != null) {
+					resultSet.close();
+				}
+			} catch (SQLException e) {
+				logger.error("Cannot close ResultSet", e);
 			}
 		}
 		return students; // Returns an empty list if no students found

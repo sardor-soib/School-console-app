@@ -4,8 +4,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import ua.foxminded.schoolconsoleapp.dao.DAOException;
-import ua.foxminded.schoolconsoleapp.dao.StudentCourseDao;
-import ua.foxminded.schoolconsoleapp.dao.StudentCourseDaoImpl;
 import ua.foxminded.schoolconsoleapp.dao.StudentDaoImpl;
 import ua.foxminded.schoolconsoleapp.dao.StudentDao;
 
@@ -22,17 +20,6 @@ public class Student {
 		this.id = id;
 		this.firstName = fristName;
 		this.setLastName(lastName);
-	}
-
-	public void assignToCourse(Course course) throws DAOException {
-		StudentCourseDao studentCourseDao = new StudentCourseDaoImpl();
-
-		try {
-			studentCourseDao.assignToCourse(this, course);
-		} catch (DAOException e) {
-			logger.error("Error while assigning student to course", e);
-			throw new DAOException();
-		}
 	}
 
 	public void assignToGroup(Group group) throws DAOException {

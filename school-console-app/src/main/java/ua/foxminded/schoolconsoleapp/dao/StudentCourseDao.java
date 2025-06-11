@@ -1,8 +1,12 @@
 package ua.foxminded.schoolconsoleapp.dao;
 
-import ua.foxminded.schoolconsoleapp.domain.Course;
-import ua.foxminded.schoolconsoleapp.domain.Student;
-
 public interface StudentCourseDao {
-    void assignToCourse(Student student, Course course) throws DAOException;
+	
+	public boolean isAssignedToCourse(int studentId, int courseId) throws DAOException;
+
+	public void assignToCourse(int studentId, int courseId) throws DAOException;
+
+	public void removeFromCourse(int studentId, int courseId) throws DAOException;
+
+	
 }

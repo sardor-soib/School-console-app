@@ -45,7 +45,7 @@ public class DatabaseFacade {
 		ScriptRunner scriptRunner = null;
 
 		try (Connection connection = DaoFactory.getConnection();
-					BufferedReader reader = new BufferedReader(new FileReader("src/main/resources/table_creation.sql"));) {
+					BufferedReader reader = new BufferedReader(new FileReader("src/main/resources/table-creation.sql"));) {
 			
 			logger.trace("Filling the database with initial data");
 			scriptRunner = new ScriptRunner(connection);
@@ -70,7 +70,7 @@ public class DatabaseFacade {
 		List<Student> students = new ArrayList<>(200);
 
 		logger.info("Initializing students...");
-		for (int i = 0; i < 20; i++) {
+		for (int i = 0; i < 200; i++) {
 			try {
 				String firstName = firstNames[random.nextInt(firstNames.length)];
 				String lastName = lastNames[random.nextInt(lastNames.length)];
@@ -88,7 +88,7 @@ public class DatabaseFacade {
 		CourseDaoImpl courseDao = new CourseDaoImpl();
 		List<Course> courseList = new ArrayList<>(10);
 
-		logger.trace("Initializing courses...");
+		logger.info("Initializing courses...");
 		for (String courseName : courses) {
 			try {
 				courseList.add(courseDao.create(courseName, "Description for " + courseName));
@@ -104,7 +104,7 @@ public class DatabaseFacade {
 		GroupDaoImpl groupDao = new GroupDaoImpl();
 		List<Group> groupList = new ArrayList<>(10);
 		
-		logger.trace("Initializing groups...");
+		logger.info("Initializing groups...");
 
 		for (String groupName : groupNames) {
 			logger.trace("Creating group: {}", groupName);

@@ -8,9 +8,10 @@ public interface CourseDao {
 
 	Course getByID(int id) throws DAOException;
 
-	List<Course> searchByName(String name) throws DAOException;
+	public List<Course> findByNameCriteria(String criteria) throws DAOException;
 
 	Course update(int id, String name, String description) throws DAOException;
 
 	void delete(int id) throws DAOException;
+
 }

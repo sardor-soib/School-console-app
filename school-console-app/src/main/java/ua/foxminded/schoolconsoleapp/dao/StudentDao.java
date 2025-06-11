@@ -1,6 +1,5 @@
 package ua.foxminded.schoolconsoleapp.dao;
 
-import java.sql.SQLException;
 import java.util.List;
 import ua.foxminded.schoolconsoleapp.domain.Student;
 
@@ -17,6 +16,6 @@ public interface StudentDao {
 
 	void delete(int id) throws DAOException;
 
-	List<Student> findStudentsByCourseName(String courseName) throws SQLException;
+	List<Student> findStudentsByCourseName(String courseName) throws DAOException;
 
 }

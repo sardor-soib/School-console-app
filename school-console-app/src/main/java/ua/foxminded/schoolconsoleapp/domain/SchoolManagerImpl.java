@@ -1,86 +1,149 @@
 package ua.foxminded.schoolconsoleapp.domain;
 
-import java.util.HashMap;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import ua.foxminded.schoolconsoleapp.dao.*;
+
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import ua.foxminded.schoolconsoleapp.dao.*;
+import java.util.Set;
 
 public class SchoolManagerImpl implements SchoolManager {
 
-	private static Logger logger = LoggerFactory.getLogger(SchoolManagerImpl.class);
+	private static final Logger logger = LoggerFactory.getLogger(SchoolManagerImpl.class);
 
-	List<Student> students = null;
-	List<Course> courses = null;
-	List<Group> groups = null;
-	Random random = new Random();
+	private final StudentDao studentDao;
+	private final StudentCourseDao studentCourseDao;
+	private final GroupDao groupDao;
+	private final CourseDao courseDao;
 
-	public SchoolManagerImpl() throws DAOException {
-		logger.trace("Initializing School Manager");
-		logger.trace("Filling the database with initial data");
+	private List<Student> students;
+	private List<Course> courses;
+	private List<Group> groups;
+	private final Random random = new Random();
+
+	public SchoolManagerImpl(StudentDao studentDao, StudentCourseDao studentCourseDao, GroupDao groupDao,
+			CourseDao courseDao) throws DomainException {
+		this.studentDao = studentDao;
+		this.studentCourseDao = studentCourseDao;
+		this.groupDao = groupDao;
+		this.courseDao = courseDao;
+
 		try {
 			DatabaseFacade.initializeTables();
-			groups = DatabaseFacade.initializeGroups();
-			students = DatabaseFacade.initializeStudents();
-			courses = DatabaseFacade.initializeCourses();
-			logger.trace("Database filled successfully");
+			this.groups = DatabaseFacade.initializeGroups();
+			this.students = DatabaseFacade.initializeStudents();
+			this.courses = DatabaseFacade.initializeCourses();
 		} catch (DAOException e) {
 			logger.error("Error initializing database", e);
-			throw new DAOException();
+			throw new DomainException();
 		}
-		logger.trace("School Manager initialized successfully");
 	}
 
-	public void run() throws DAOException {
-		
-		String menu = """
-				1. Find groups with ≤ N students
-				2.  Find students by course name
-				3. Add a new student
-				4. Delete a student by ID
-				5. Add student to a course
-				6. Remove student from a course
-				10. Exit
-				""";
-
-		logger.trace("School Manager is running");
+	public void run() throws DomainException {
 		try {
+			logger.info("Assigning students to groups and courses...");
 			assignStudentsToGroups();
 			assignStudentsToCourses();
-			
-			UserInput userInput = new UserInput();
-			
-			logger.trace("Students assigned to groups and courses successfully");
-			
-			logger.info(menu);
+			showMenu();
 
-		}catch (DAOException e) {
-			logger.error("Error during School Manager run", e);
-			throw new DAOException();
-		}
-	}
-
-	public void assignStudentsToCourses() throws DAOException {
-		logger.trace("Assigning students to groups");
-		for (Student student : students) {
-			for (int i = 0; i < random.nextInt(3) + 1; i++) {
-				Course course = courses.get(random.nextInt(courses.size()));
-				student.assignToCourse(course);
-				logger.trace("Student {} assigned to course {}", student.getId(), course.getId());
+			while (true) {
+				int choice = UserInput.getUserChoice();
+				if (choice == 0) {
+					logger.info("Exiting School Manager");
+					break;
+				}
+				processChoice(choice);
 			}
+
+		} catch (DomainException e) {
+			logger.error("Error during School Manager run", e);
+			throw new DomainException();
 		}
 	}
 
-	public void assignStudentsToGroups() throws DAOException {
+	private void showMenu() {
+		logger.info("\nSchool Manager Menu:\n" + "1. Find groups with ≤ N students\n"
+				+ "2. Find students by course name\n" + "3. Add a new student\n" + "4. Delete a student by ID\n"
+				+ "5. Add student to a course\n" + "6. Remove student from a course\n" + "0. Exit\n");
+	}
+
+	void processChoice(int choice) throws DomainException {
+		try {
+			if (choice == 1) {
+				int studentCount = UserInput.getNumber();
+				Map<Group, Integer> resultGroups = groupDao.findGroupByStudentCount(studentCount);
+				InformationService.printResult(resultGroups);
+			} else if (choice == 2) {
+				String courseName = UserInput.getStringInput();
+				List<Student> resultStudents = studentDao.findStudentsByCourseName(courseName);
+				InformationService.printResult(resultStudents);
+			} else if (choice == 3) {
+				String firstName = UserInput.getStringInput();
+				String lastName = UserInput.getStringInput();
+				Student newStudent = studentDao.create(firstName, lastName);
+				InformationService.printResult(newStudent);
+			} else if (choice == 4) {
+				int studentId = UserInput.getNumber();
+				studentDao.delete(studentId);
+				logger.info("Student with ID {} deleted", studentId);
+			} else if (choice == 5) {
+				int studentId = UserInput.getNumber();
+				int courseId = UserInput.getNumber();
+				studentCourseDao.assignToCourse(studentId, courseId);
+				logger.info("Student with ID {} added to course with ID {}", studentId, courseId);
+			} else if (choice == 6) {
+				int studentId = UserInput.getNumber();
+				int courseId = UserInput.getNumber();
+				studentCourseDao.removeFromCourse(studentId, courseId);
+				logger.info("Student with ID {} removed from course with ID {}", studentId, courseId);
+			} else {
+				logger.warn("Invalid choice. Please try again.");
+			}
+		} catch (DAOException | SQLException e) {
+			logger.error("Error processing choice", e);
+			throw new DomainException();
+		}
+	}
+
+	public void assignStudentsToCourses() throws DomainException {
+		logger.info("Assigning {} students to courses", students.size());
+		
+		try {
+			for (Student student : students) {
+				for (Course course : courses) {
+					studentCourseDao.assignToCourse(student.getId(), course.getId()); // Example student ID, replace with actual
+																			// logic
+				}
+			}
+		} catch (DAOException e) {
+			logger.error("Error assigning students to courses", e);
+			throw new DomainException();
+		}
+	}
+
+	public void assignStudentsToGroups() throws DomainException {
 		logger.trace("Assigning students to groups");
-		for (Student student : students) {
-			Group group = groups.get(random.nextInt(groups.size()));
-			student.assignToGroup(group);
-			logger.trace("Student {} assigned to group {}", student.getId(), group.getId());
+		try {
+			while (!students.isEmpty()) {
+				int limit = random.nextInt(21) + 10; // Random limit between 10 and 30
+				int batchSize = Math.min(limit, students.size());
+				List<Student> studentsToAssign = new ArrayList<>(students.subList(0, batchSize));
+				Group group = groups.get(random.nextInt(groups.size()));
+
+				for (Student student : studentsToAssign) {
+					student.assignToGroup(group);
+					logger.trace("Student {} assigned to group {}", student.getId(), group.getId());
+				}
+				students.subList(0, batchSize).clear();
+			}
+		} catch (DAOException e) {
+			logger.error("Error assigning students to groups", e);
+			throw new DomainException();
 		}
 	}
 }

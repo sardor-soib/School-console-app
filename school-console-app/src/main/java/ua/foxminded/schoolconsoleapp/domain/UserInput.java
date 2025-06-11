@@ -5,15 +5,19 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 public class UserInput {
-	
+
+	private UserInput() {
+		throw new IllegalStateException("Utility class");
+	}
+
 	static Logger logger = LoggerFactory.getLogger(UserInput.class);
-	Scanner scanner = new Scanner(System.in);
-	
-	public int getUserChoice() {
-		
+	static Scanner scanner = new Scanner(System.in);
+
+	public static int getUserChoice() {
+
 		int choice = -1;
 		while (choice < 1 || choice > 10) {
-			logger.info("Please enter a number between 1 and 10:");
+			logger.info("Please enter a number between 1 and 6 (0 for exit):");
 			if (scanner.hasNextInt()) {
 				choice = scanner.nextInt();
 			} else {
@@ -23,10 +27,10 @@ public class UserInput {
 		}
 		return choice;
 	}
-	
-	public int getNumber() {
-		
-		if(scanner.hasNextInt()) {
+
+	public static int getNumber() {
+		logger.info("Please enter a number:");
+		if (scanner.hasNextInt()) {
 			return scanner.nextInt();
 		} else {
 			logger.error("Invalid input. Please enter a valid number.");
@@ -34,9 +38,9 @@ public class UserInput {
 			return getNumber();
 		}
 	}
-	
-	public String getStringInput() {
-		
+
+	public static String getStringInput() {
+		logger.info("Please enter a string:");
 		String input = scanner.nextLine();
 		if (input.isEmpty()) {
 			logger.error("Input cannot be empty. Please enter a valid string.");

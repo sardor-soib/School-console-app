@@ -8,15 +8,15 @@ import ua.foxminded.schoolconsoleapp.domain.Group;
 
 public interface GroupDao {
 
-	Group create(String name) throws DAOException;
+    public Group create(String name) throws DAOException;
 
-	Group getByID(int id) throws DAOException;
+    public Group getByID(int id) throws DAOException;
 
-	List<Group> findByNameCriteria(String criteria) throws DAOException;
+    public List<Group> findByNameCriteria(String criteria) throws DAOException;
 
-	Group update(int id, String name) throws DAOException;
+    public Group update(int id, String name) throws DAOException;
 
-	void delete(int id) throws DAOException;
+    public void delete(int id) throws DAOException;
 
-	Map<Group, Integer> findGroupsWithStudentCount(int count) throws SQLException, DAOException;
+    public Map<Group, Integer> findGroupByStudentCount(int count) throws SQLException, DAOException;
 }

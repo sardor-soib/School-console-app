@@ -12,7 +12,7 @@ import org.slf4j.LoggerFactory;
 
 import ua.foxminded.schoolconsoleapp.domain.Course;
 
-public class CourseDaoImpl {
+public class CourseDaoImpl implements CourseDao {
 
 	private static Logger logger = LoggerFactory.getLogger(CourseDaoImpl.class);
 	
@@ -39,12 +39,20 @@ public class CourseDaoImpl {
 		} catch (SQLException e) {
 			logger.error("Error creating course", e);
 			throw new DAOException();
+		}finally {
+			try {
+				if (resultSet != null) {
+					resultSet.close();
+				}
+			} catch (SQLException e) {
+				logger.error("Error closing ResultSet", e);
+			}
 		}
 		return course; // Returns the created course with ID
 	}
 
 	public Course getByID(int id) throws DAOException {
-		String sql = "SELECT course_id, course_name, course_description FROM courses WHERE id = ?";
+		String sql = "SELECT course_id, course_name, course_description FROM courses WHERE course_id = ?";
 		ResultSet resultSet = null;
 		logger.trace("Retrieving course with ID: {}", id);
 		try (Connection connection = DaoFactory.getConnection();
@@ -73,13 +81,14 @@ public class CourseDaoImpl {
 
 	public List<Course> findByNameCriteria(String criteria) throws DAOException {
 		List<Course> courses = new ArrayList<>();
-		String sql = "SELECT course_id, course_name, course_description FROM courses WHERE course_name LIKE = %?%";
+		String sql = "SELECT course_id, course_name, course_description FROM courses WHERE course_name LIKE ?";
+		ResultSet resultSet = null;
 		
 		logger.trace("Searching courses by name with criteria: {}", criteria);
 		try (Connection connection = DaoFactory.getConnection();
 				PreparedStatement statement = connection.prepareStatement(sql)) {
-			statement.setString(1, criteria);
-			ResultSet resultSet = statement.executeQuery();
+			statement.setString(1, "%" + criteria + "%");
+			resultSet = statement.executeQuery();
 			while (resultSet.next()) {
 				courses.add(new Course(resultSet.getInt(COURSE_ID), resultSet.getString(COURSE_NAME),
 						resultSet.getString(COURSE_DESCRIPTION)));
@@ -87,24 +96,27 @@ public class CourseDaoImpl {
 		} catch (SQLException e) {
 			logger.error("Error searching courses by name", e);
 			throw new DAOException();
+		}finally {
+			try {
+				if (resultSet != null) {
+					resultSet.close();
+				}
+			} catch (SQLException e) {
+				logger.error("Error closing ResultSet", e);
+			}
 		}
 		return courses;
 	}
 
 	public Course update(int id, String name, String description) throws DAOException {
 		String sql = "UPDATE courses SET course_name = ?, course_description = ? WHERE course_id = ?";
-		ResultSet resultSet = null;
 		logger.trace("Updating course with ID: {}, name: {}, description: {}", id, name, description);
 		try (Connection connection = DaoFactory.getConnection();
 				PreparedStatement statement = connection.prepareStatement(sql)) {
 			statement.setString(1, name);
 			statement.setString(2, description);
 			statement.setInt(3, id);
-			statement.executeUpdate();
-			resultSet = statement.getGeneratedKeys();
-			resultSet.next();
-			return new Course(resultSet.getInt(COURSE_ID), resultSet.getString(COURSE_NAME),
-					resultSet.getString(COURSE_DESCRIPTION));
+			return new Course(id, name, description);
 		} catch (SQLException e) {
 			logger.error("Error updating course", e);
 			throw new DAOException();
