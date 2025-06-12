@@ -49,6 +49,7 @@ public class DatabaseFacade {
 			
 			logger.trace("Filling the database with initial data");
 			scriptRunner = new ScriptRunner(connection);
+			scriptRunner.setLogWriter(null);
 			scriptRunner.runScript(reader);
 
 		} catch (Exception e) {
@@ -78,7 +79,7 @@ public class DatabaseFacade {
 				
 			} catch (DAOException e) {
 				logger.error("Error initializing students", e);
-				throw new DAOException();
+				throw new DAOException("Initializing students failed", e);
 			}
 		}
 		return students;
@@ -94,7 +95,7 @@ public class DatabaseFacade {
 				courseList.add(courseDao.create(courseName, "Description for " + courseName));
 			} catch (DAOException e) {
 				logger.error("Error creating course", e);
-				throw new DAOException();
+				throw new DAOException("Initializing courses failed", e);
 			}
 		}
 		return courseList;
@@ -111,9 +112,8 @@ public class DatabaseFacade {
 			try {
 				groupList.add(groupDao.create(groupName));
 			} catch (DAOException e) {
-
 				logger.error("Error creating group", e);
-				throw new DAOException();
+				throw new DAOException("Initializing groups failed", e);
 			}
 		}
 		return groupList;

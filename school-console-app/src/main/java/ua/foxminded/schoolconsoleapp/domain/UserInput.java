@@ -6,16 +6,16 @@ import org.slf4j.LoggerFactory;
 
 public class UserInput {
 
-	private UserInput() {
-		throw new IllegalStateException("Utility class");
+	Logger logger = LoggerFactory.getLogger(UserInput.class);
+	Scanner scanner;
+
+	public UserInput(Scanner scanner) {
+		this.scanner = scanner;
 	}
 
-	static Logger logger = LoggerFactory.getLogger(UserInput.class);
-	static Scanner scanner = new Scanner(System.in);
-
-	public static int getUserChoice() {
+	public int getUserChoice() {
 		int choice = -1;
-		while (choice < 1 || choice > 10) {
+		while (choice < 1 || choice > 6) {
 			logger.info("Please enter a number between 1 and 6 (0 for exit):");
 			if (scanner.hasNextInt()) {
 				choice = scanner.nextInt();
@@ -28,7 +28,7 @@ public class UserInput {
 		return choice;
 	}
 
-	public static int getNumber() {
+	public int getNumber() {
 		while (true) {
 			if (scanner.hasNextInt()) {
 				int number = scanner.nextInt();
@@ -41,7 +41,7 @@ public class UserInput {
 		}
 	}
 
-	public static String getStringInput() {
+	public String getStringInput() {
 		while (true) {
 			String input = scanner.nextLine();
 			if (!input.trim().isEmpty()) {

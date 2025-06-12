@@ -10,6 +10,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Scanner;
 import java.util.Set;
 
 public class SchoolManagerImpl implements SchoolManager {
@@ -25,6 +26,7 @@ public class SchoolManagerImpl implements SchoolManager {
 	private List<Course> courses;
 	private List<Group> groups;
 	private final Random random = new Random();
+	UserInput userInput = new UserInput(new Scanner(System.in));
 
 	public SchoolManagerImpl(StudentDao studentDao, StudentCourseDao studentCourseDao, GroupDao groupDao,
 			CourseDao courseDao) throws DomainException {
@@ -45,6 +47,8 @@ public class SchoolManagerImpl implements SchoolManager {
 	}
 
 	public void run() throws DomainException {
+		
+		
 		try {
 			logger.info("Assigning students to groups and courses");
 			assignStudentsToGroups();
@@ -52,7 +56,7 @@ public class SchoolManagerImpl implements SchoolManager {
 			showMenu();
 
 			while (true) {
-				int choice = UserInput.getUserChoice();
+				int choice = userInput.getUserChoice();
 				if (choice == 0) {
 					logger.info("Exiting School Manager");
 					break;
@@ -76,35 +80,35 @@ public class SchoolManagerImpl implements SchoolManager {
 		try {
 			if (choice == 1) {
 				logger.info("Please enter the students number:");
-				int studentCount = UserInput.getNumber();
+				int studentCount = userInput.getNumber();
 				Map<Group, Integer> resultGroups = groupDao.findGroupByStudentCount(studentCount);
 				InformationService.printResult(resultGroups);
 			} else if (choice == 2) {
 				logger.info("Please enter the course name to find students:");
-				String courseName = UserInput.getStringInput();
+				String courseName = userInput.getStringInput();
 				List<Student> resultStudents = studentDao.findStudentsByCourseName(courseName);
 				InformationService.printResult(resultStudents);
 			} else if (choice == 3) {
 				logger.info("Please enter the student's first name and last name:");
-				String fullName = UserInput.getStringInput();
+				String fullName = userInput.getStringInput();
 				String[] name = fullName.split(" ");
 				Student newStudent = studentDao.create(name[0], name[1]);
 				InformationService.printResult(newStudent);
 			} else if (choice == 4) {
 				logger.info("Please enter the student ID to delete:");
-				int studentId = UserInput.getNumber();
+				int studentId = userInput.getNumber();
 				studentDao.delete(studentId);
 				logger.info("Student with ID {} deleted", studentId);
 			} else if (choice == 5) {
 				logger.info("Please enter the student ID and course ID to assign:");
-				int studentId = UserInput.getNumber();
-				int courseId = UserInput.getNumber();
+				int studentId = userInput.getNumber();
+				int courseId = userInput.getNumber();
 				studentCourseDao.assignToCourse(studentId, courseId);
 				logger.info("Student with ID {} added to course with ID {}", studentId, courseId);
 			} else if (choice == 6) {
 				logger.info("Please enter the student ID and course ID to remove:");
-				int studentId = UserInput.getNumber();
-				int courseId = UserInput.getNumber();
+				int studentId = userInput.getNumber();
+				int courseId = userInput.getNumber();
 				studentCourseDao.removeFromCourse(studentId, courseId);
 				logger.info("Student with ID {} removed from course with ID {}", studentId, courseId);
 			} else {
