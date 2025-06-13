@@ -77,9 +77,9 @@ public class GroupDaoImpl implements GroupDao {
 
 	public List<Group> findByNameCriteria(String criteria) throws DAOException {
 		List<Group> groups = new ArrayList<>();
-		String sql = "SELECT group_id, group_name FROM groups WHERE group_name LIKE %?%";
+		String sql = "SELECT group_id, group_name FROM groups WHERE group_name LIKE ?";
 
-		logger.trace("Searching groups by name criteria: {}", criteria);
+		logger.trace("Searching groups by name criteria: {}", "%" + criteria + "%");
 		try (Connection connection = DaoFactory.getConnection();
 				PreparedStatement statement = connection.prepareStatement(sql)) {
 			statement.setString(1, criteria);

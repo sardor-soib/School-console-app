@@ -50,7 +50,7 @@ public class SchoolManagerImpl implements SchoolManager {
 		
 		
 		try {
-			logger.info("Assigning students to groups and courses");
+			logger.info("Assigning students to groups and courses...");
 			assignStudentsToGroups();
 			assignStudentsToCourses();
 			showMenu();
@@ -121,6 +121,11 @@ public class SchoolManagerImpl implements SchoolManager {
 	}
 
 	public void assignStudentsToCourses() throws DomainException {
+		
+		if (students == null) {
+		    throw new DomainException("Students is not initialized");
+		}
+		
 		logger.trace("Assigning students to courses");
 		Course course = null;
 		try {

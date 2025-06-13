@@ -19,7 +19,7 @@ public class Student {
 	public Student(int id, String fristName, String lastName) {
 		this.id = id;
 		this.firstName = fristName;
-		this.setLastName(lastName);
+		this.lastName = lastName;
 	}
 
 	public void assignToGroup(Group group) throws DAOException {
@@ -37,24 +37,12 @@ public class Student {
 		return id;
 	}
 
-	public void setId(int id) {
-		this.id = id;
-	}
-
 	public String getFirstName() {
 		return firstName;
 	}
 
-	public void setFirstName(String firstName) {
-		this.firstName = firstName;
-	}
-
 	public String getLastName() {
 		return lastName;
-	}
-
-	public void setLastName(String lastName) {
-		this.lastName = lastName;
 	}
 
 	public int getGroupId() {

@@ -83,13 +83,14 @@ public class StudentDaoImpl implements StudentDao {
 
 	public List<Student> findByNameCriteria(String criteria) throws DAOException {
 		List<Student> students = new ArrayList<>();
-		String sql = "SELECT student_id, student_name FROM students WHERE first_name LIKE ? OR last_name LIKE ?";
+		String sql = "SELECT student_id, first_name, last_name FROM students WHERE first_name LIKE ? OR last_name LIKE ?";
 		ResultSet resultSet = null;
 
 		logger.trace("Retrieving students with criteria: {}", criteria);
 		try (Connection connection = DaoFactory.getConnection();
 				PreparedStatement statement = connection.prepareStatement(sql)) {
 			statement.setString(1, "%" + criteria + "%");
+			statement.setString(2, "%" + criteria + "%");
 			resultSet = statement.executeQuery();
 			while (resultSet.next()) {
 				students.add(new Student(resultSet.getInt(STUDENT_ID), resultSet.getString(FIRST_NAME),

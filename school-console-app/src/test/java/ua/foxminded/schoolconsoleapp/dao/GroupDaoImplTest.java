@@ -3,7 +3,7 @@ package ua.foxminded.schoolconsoleapp.dao;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.sql.Connection;
-import java.sql.PreparedStatement;
+import java.sql.Statement;
 import java.util.List;
 import java.util.Map;
 
@@ -15,24 +15,27 @@ import ua.foxminded.schoolconsoleapp.domain.Group;
 
 class GroupDaoImplTest {
 
-    private GroupDaoImpl groupDao;
+    private static GroupDaoImpl groupDao;
 
     @BeforeAll
     static void initDatabase() throws Exception {
-        String testSql = "CREATE TABLE IF NOT EXISTS groups (group_id INT AUTO_INCREMENT PRIMARY KEY, group_name VARCHAR(50));"
-        			+ "CREATE TABLE IF NOT EXISTS students (student_id INT AUTO_INCREMENT PRIMARY KEY, first_name VARCHAR(50), last_name VARCHAR(50), group_id INT);"
-        			+ "INSERT INTO groups (group_name) VALUES ('AA-01'), ('BB-02');"
-        			+ "INSERT INTO students (first_name, last_name, group_id) VALUES ('John', 'Doe', 1), ('Jane', 'Doe', 1);";
-
-        try (Connection connection = DaoFactory.getConnection()) {
-            PreparedStatement statement = connection.prepareStatement(testSql);
-            statement.executeUpdate();
-        }
+	    
+    	DatabaseFacade.initializeTables();
+        groupDao = new GroupDaoImpl();
     }
 
     @BeforeEach
-    void setUp() {
-        groupDao = new GroupDaoImpl();
+    void setUp() throws Exception {
+        try (Connection connection = DaoFactory.getConnection();
+             Statement statement = connection.createStatement()) {
+        	
+            statement.execute("DELETE FROM students;");
+            statement.execute("DELETE FROM groups;");
+            statement.execute("ALTER SEQUENCE groups_group_id_seq RESTART WITH 1;");
+            statement.execute("INSERT INTO groups (group_name) VALUES ('AA-01'), ('BB-02');");
+            statement.execute("INSERT INTO students (first_name, last_name, group_id) VALUES "
+                + "('John', 'Doe', 1), ('Jane', 'Doe', 1);");
+        }
     }
 
     @Test

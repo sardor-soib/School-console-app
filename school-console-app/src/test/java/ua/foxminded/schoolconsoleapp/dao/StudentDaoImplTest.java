@@ -1,59 +1,89 @@
 package ua.foxminded.schoolconsoleapp.dao;
 
 import static org.junit.jupiter.api.Assertions.*;
-import org.junit.jupiter.api.*;
-import ua.foxminded.schoolconsoleapp.domain.Student;
+
+import java.sql.Connection;
+import java.sql.Statement;
 import java.util.List;
+
+import org.junit.jupiter.api.*;
+
+import ua.foxminded.schoolconsoleapp.domain.Student;
 
 class StudentDaoImplTest {
 
-    private StudentDaoImpl studentDao;
+	private StudentDaoImpl studentDao;
+	private StudentCourseDaoImpl studentCourseDao;
 
-    @BeforeEach
-    void setUp() {
-        studentDao = new StudentDaoImpl();
-    }
+	@BeforeAll
+	static void initDatabase() throws Exception {
+		DatabaseFacade.initializeTables();
+	}
 
-    @Test
-    void createAndGetById() throws DAOException {
-        Student created = studentDao.create("John", "Doe");
-        assertNotNull(created);
-        assertTrue(created.getId() > 0);
+	@BeforeEach
+	void setUp() throws Exception {
+		studentDao = new StudentDaoImpl();
+		studentCourseDao = new StudentCourseDaoImpl();
 
-        Student fetched = studentDao.getByID(created.getId());
-        assertEquals("John", fetched.getFirstName());
-        assertEquals("Doe", fetched.getLastName());
-    }
+		String seedSql = String.join(" ", "DELETE FROM students;", "DELETE FROM courses;",
+				"INSERT INTO courses (course_id, course_name) VALUES (1, 'Math');");
 
-    @Test
-    void findByNameCriteria() throws DAOException {
-        studentDao.create("Alice", "Smith");
-        List<Student> found = studentDao.findByNameCriteria("Alice");
-        assertFalse(found.isEmpty());
-        assertTrue(found.stream().anyMatch(s -> s.getFirstName().contains("Alice")));
-    }
+		try (Connection connection = DaoFactory.getConnection(); Statement statement = connection.createStatement()) {
+			statement.executeUpdate(seedSql);
+		}
+	}
 
-    @Test
-    void update() throws DAOException {
-        Student created = studentDao.create("Old", "Name");
-        Student updated = studentDao.update(created.getId(), "New", "Name");
-        assertEquals("New", updated.getFirstName());
-        assertEquals("Name", updated.getLastName());
-    }
+	@Test
+	void createAndGetById_ShouldCreateAndFetchStudent() throws DAOException {
+		Student created = studentDao.create("Alice", "Smith");
+		assertNotNull(created);
+		assertTrue(created.getId() > 0);
 
-    @Test
-    void delete() throws DAOException {
-        Student created = studentDao.create("ToDelete", "Student");
-        studentDao.delete(created.getId());
-        Student fetched = studentDao.getByID(created.getId());
-        assertEquals("", fetched.getFirstName());
-        assertEquals("", fetched.getLastName());
-    }
+		Student fetched = studentDao.getByID(created.getId());
+		assertEquals("Alice", fetched.getFirstName());
+		assertEquals("Smith", fetched.getLastName());
+	}
 
-    @Test
-    void findStudentsByCourseName() throws Exception {
-        List<Student> students = studentDao.findStudentsByCourseName("Math");
-        assertNotNull(students); // if there is no course in DB, should return empty list, not null
-    }
+	@Test
+	void findByNameCriteria_ShouldReturnMatchingStudents() throws DAOException {
+		studentDao.create("Charlie", "Brown");
+		List<Student> found = studentDao.findByNameCriteria("Charlie");
+		assertFalse(found.isEmpty());
+		assertTrue(found.stream().anyMatch(s -> s.getFirstName().contains("Charlie")));
+	}
+
+	@Test
+	void update_ShouldChangeStudentName() throws DAOException {
+		Student created = studentDao.create("Old", "Name");
+		Student updated = studentDao.update(created.getId(), "New", "Surname");
+		assertEquals("New", updated.getFirstName());
+		assertEquals("Surname", updated.getLastName());
+	}
+
+	@Test
+	void delete_ShouldRemoveStudent() throws DAOException {
+		Student created = studentDao.create("Temp", "Student");
+		studentDao.delete(created.getId());
+
+		Student fetched = studentDao.getByID(created.getId());
+		assertEquals("", fetched.getFirstName());
+		assertEquals("", fetched.getLastName());
+	}
+
+	@Test
+	void findStudentsByCourseName_ShouldReturnStudentsEnrolledInCourse() throws Exception {
+		Student created = studentDao.create("Alice", "Smith");
+		studentCourseDao.assignToCourse(created.getId(), 1);
+		List<Student> students = studentDao.findStudentsByCourseName("Math");
+		assertNotNull(students);
+		assertFalse(students.isEmpty());
+		assertEquals("Alice", students.get(0).getFirstName());
+	}
+
+	@Test
+	void findStudentsByCourseName_ShouldReturnEmptyListForUnknownCourse() throws Exception {
+		List<Student> students = studentDao.findStudentsByCourseName("UnknownCourse");
+		assertNotNull(students);
+		assertTrue(students.isEmpty());
+	}
 }
-

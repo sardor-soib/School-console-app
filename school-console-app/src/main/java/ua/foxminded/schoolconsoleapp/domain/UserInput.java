@@ -15,7 +15,7 @@ public class UserInput {
 
 	public int getUserChoice() {
 		int choice = -1;
-		while (choice < 1 || choice > 6) {
+		while (choice < 0 || choice > 6) {
 			logger.info("Please enter a number between 1 and 6 (0 for exit):");
 			if (scanner.hasNextInt()) {
 				choice = scanner.nextInt();

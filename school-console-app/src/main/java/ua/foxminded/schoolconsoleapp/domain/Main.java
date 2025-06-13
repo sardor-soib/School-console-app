@@ -1,6 +1,5 @@
 package ua.foxminded.schoolconsoleapp.domain;
 
-import org.h2.jdbcx.JdbcDataSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -11,11 +10,8 @@ public class Main {
 	private static Logger logger = LoggerFactory.getLogger(Main.class);
 	
 	public static void main(String[] args) throws DomainException {
-		JdbcDataSource prodDataSource = new JdbcDataSource();
-		prodDataSource.setURL("jdbc:postgresql://localhost:5432/postgres");
-		prodDataSource.setUser("postgres");
-		prodDataSource.setPassword("12345");
-		DatabaseManager.setDataSource(prodDataSource);
+
+		DatabaseManager.setDatabaseEnvironment(System.getProperty("db.env", "postgres")); 
 		
 		GroupDao groupDao = new GroupDaoImpl();
 		CourseDao courseDao = new CourseDaoImpl();
