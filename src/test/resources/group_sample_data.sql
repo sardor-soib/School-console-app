@@ -1,0 +1,1 @@
+INSERT INTO groups (group_name) VALUES ('AA-01');
