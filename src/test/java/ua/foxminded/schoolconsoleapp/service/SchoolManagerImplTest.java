@@ -1,34 +1,33 @@
 package ua.foxminded.schoolconsoleapp.service;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.atLeast;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
 import ua.foxminded.schoolconsoleapp.dao.*;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class SchoolManagerImplTest {
 
-    @Mock private GroupDao groupDao;
-    @Mock private StudentDao studentDao;
-    @Mock private CourseDao courseDao;
-    @Mock private StudentCourseDao studentCourseDao;
+    @Mock
+    private GroupDao groupDao;
+    @Mock
+    private StudentDao studentDao;
+    @Mock
+    private CourseDao courseDao;
+    @Mock
+    private StudentCourseDao studentCourseDao;
 
     @InjectMocks
     private SchoolManagerImpl manager;
@@ -51,7 +50,7 @@ class SchoolManagerImplTest {
     }
 
     @Test
-    void initializeData_ShouldInitializeLists() throws DomainException {
+    void initializeData_ShouldInitializeLists() {
         assertEquals(2, mockStudents.size());
         assertEquals(2, mockGroups.size());
         assertEquals(2, mockCourses.size());

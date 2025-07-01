@@ -1,30 +1,30 @@
 package ua.foxminded.schoolconsoleapp.service;
 
-import java.util.List;
-import java.util.Optional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.List;
+import java.util.Optional;
+
 public class InformationService {
+
+    private static final Logger logger = LoggerFactory.getLogger(InformationService.class);
 
     private InformationService() {
         throw new IllegalStateException("Utility class");
     }
 
-    private static final Logger logger = LoggerFactory.getLogger(InformationService.class);
-
     public static void printGroupResult(Optional<List<Group>> resultGroups) {
         resultGroups.ifPresentOrElse(
-            groups -> {
-                if (groups.isEmpty()) {
-                    logger.info("Group(s) not found");
-                } else {
-                    logger.info("Groups:");
-                    groups.forEach(group -> logger.info("{}", group.getName()));
-                }
-            },
-            () -> logger.info("Group(s) not found")
+                groups -> {
+                    if (groups.isEmpty()) {
+                        logger.info("Group(s) not found");
+                    } else {
+                        logger.info("Groups:");
+                        groups.forEach(group -> logger.info("{}", group.getName()));
+                    }
+                },
+                () -> logger.info("Group(s) not found")
         );
     }
 
@@ -47,8 +47,8 @@ public class InformationService {
 
     public static void printStudentList(Optional<List<Student>> optionalStudents) {
         optionalStudents.ifPresentOrElse(
-            InformationService::printStudentList,
-            () -> logger.info("Student(s) not found")
+                InformationService::printStudentList,
+                () -> logger.info("Student(s) not found")
         );
     }
 }
