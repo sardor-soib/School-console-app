@@ -1,35 +1,22 @@
 package ua.foxminded.schoolconsoleapp.service;
 
 import ua.foxminded.schoolconsoleapp.dao.DAOException;
-import ua.foxminded.schoolconsoleapp.dao.Student;
-import ua.foxminded.schoolconsoleapp.ui.CourseDto;
-import ua.foxminded.schoolconsoleapp.ui.GroupDto;
-import ua.foxminded.schoolconsoleapp.ui.StudentDto;
+import ua.foxminded.schoolconsoleapp.dao.StudentDao;
 
-import java.util.List;
-import java.util.Optional;
+public class StudentService {
 
-public interface StudentService {
-    StudentDto create(StudentDto studentDto) throws DAOException;
+    private final StudentDao studentDao;
 
-    Optional<StudentDto> getByID(StudentDto studentDto) throws DAOException;
+    public StudentService(StudentDao studentDao) {
+        this.studentDao = studentDao;
+    }
 
-    Optional<List<StudentDto>> findByName(StudentDto studentDto) throws DAOException;
-
-    Optional<List<StudentDto>> findByCourseName(CourseDto courseDto) throws DAOException;
-
-    StudentDto update(StudentDto studentDto) throws DAOException;
-
-    void assignToGroup(StudentDto studentDto, GroupDto groupDto) throws DAOException;
-
-    void delete(StudentDto studentDto) throws DAOException;
-
-    Optional<List<StudentDto>> getAll() throws DAOException;
-
-    boolean isAssignedToCourse(StudentDto studentDto, CourseDto courseDto) throws DAOException;
-
-    void assignToCourse(StudentDto studentDto, CourseDto courseDto) throws DAOException;
-
-    void unassignFromCourse(StudentDto studentDto, CourseDto courseDto) throws DAOException;
-
+    public void assignStudentToGroup(Student student, Group group) throws DAOException {
+        try {
+            student.setGroupId(group.getId());
+            studentDao.assignToGroup(student.getId(), group.getId());
+        } catch (Exception e) {
+            throw new DAOException("Error while assigning student to group", e);
+        }
+    }
 }

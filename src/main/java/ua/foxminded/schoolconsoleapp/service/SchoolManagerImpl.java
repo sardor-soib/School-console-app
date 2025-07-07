@@ -5,9 +5,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import ua.foxminded.schoolconsoleapp.dao.*;
-import ua.foxminded.schoolconsoleapp.ui.CourseDto;
-import ua.foxminded.schoolconsoleapp.ui.GroupDto;
-import ua.foxminded.schoolconsoleapp.ui.StudentDto;
 
 import java.util.*;
 
@@ -16,28 +13,30 @@ public class SchoolManagerImpl implements SchoolManager {
 
     private static final Logger logger = LoggerFactory.getLogger(SchoolManagerImpl.class);
 
-    private final GroupService groupService;
-    private final StudentService studentService;
-    private final CourseService courseService;
+    private final GroupDao groupDao;
+    private final StudentDao studentDao;
+    private final CourseDao courseDao;
+    private final StudentCourseDao studentCourseDao;
     private final Random random = new Random();
     UserInput userInput = new UserInput(new Scanner(System.in));
-    private List<GroupDto> groups;
-    private List<StudentDto> students;
-    private List<CourseDto> courses;
+    private List<Group> groups;
+    private List<Student> students;
+    private List<Course> courses;
 
     @Autowired
     public SchoolManagerImpl(GroupDao groupDao, StudentDao studentDao, CourseDao courseDao, StudentCourseDao studentCourseDao) {
-        this.groupService = new GroupServiceImpl(groupDao);
-        this.studentService = new StudentServiceImpl(studentDao, studentCourseDao);
-        this.courseService = new CourseServiceImpl(courseDao);
+        this.groupDao = groupDao;
+        this.studentDao = studentDao;
+        this.courseDao = courseDao;
+        this.studentCourseDao = studentCourseDao;
     }
 
     public void initializeData() throws DomainException {
         logger.trace("Initializing students, courses, and groups...");
         try {
-            this.groups = groupService.getAll().orElse(new ArrayList<>());
-            this.students = studentService.getAll().orElse(new ArrayList<>());
-            this.courses = courseService.getAll().orElse(new ArrayList<>());
+            this.groups = groupDao.getAll().orElse(new ArrayList<>());
+            this.students = studentDao.getAll().orElse(new ArrayList<>());
+            this.courses = courseDao.getAll().orElse(new ArrayList<>());
         } catch (DAOException e) {
             logger.error("Error initializing data", e);
             throw new DomainException();
@@ -88,23 +87,23 @@ public class SchoolManagerImpl implements SchoolManager {
             if (choice == 1) {
                 logger.info("Please enter the students number:");
                 int studentCount = userInput.getNumber();
-                Optional<List<GroupDto>> resultGroups = groupService.findGroupsByStudentCount(studentCount);
+                Optional<List<Group>> resultGroups = groupDao.findGroupsByStudentCount(studentCount);
                 InformationService.printGroupResult(resultGroups);
             } else if (choice == 2) {
                 logger.info("Please enter the course name to find students:");
                 String courseName = userInput.getStringInput();
-                Optional<List<Student>> resultStudents = studentService.findByCourseName(courseName);
+                Optional<List<Student>> resultStudents = studentDao.findByCourseName(courseName);
                 InformationService.printStudentList(resultStudents);
             } else if (choice == 3) {
                 logger.info("Please enter the student's first name and last name:");
                 String fullName = userInput.getStringInput();
                 String[] name = fullName.split(" ");
-                Student newStudent = studentService.create(name[0], name[1]);
+                Student newStudent = studentDao.create(name[0], name[1]);
                 InformationService.printStudent(newStudent);
             } else if (choice == 4) {
                 logger.info("Please enter the student ID to delete:");
                 int studentId = userInput.getNumber();
-                studentService.delete(studentId);
+                studentDao.delete(studentId);
                 logger.info("Student with ID {} deleted", studentId);
             } else if (choice == 5) {
                 logger.info("Please enter the student ID and course ID to assign:");
@@ -155,7 +154,7 @@ public class SchoolManagerImpl implements SchoolManager {
 
     public void assignStudentsToGroups() throws DomainException {
 
-        StudentService studentService = new StudentServiceImpl(studentDao);
+        StudentService studentService = new StudentService(studentDao);
 
         logger.trace("Assigning students to groups");
 
@@ -172,7 +171,7 @@ public class SchoolManagerImpl implements SchoolManager {
 
                 logger.trace("Assigning {} students to group {}", studentsToAssign.size(), group.getId());
                 for (Student student : studentsToAssign) {
-                    studentService.assignToGroup(student, group);
+                    studentService.assignStudentToGroup(student, group); // May throw DAOException
                     logger.trace("Student {} assigned to group {}", student.getId(), group.getId());
                 }
                 studentsList.subList(0, batchSize).clear();
