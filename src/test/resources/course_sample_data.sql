@@ -1,0 +1,1 @@
+INSERT INTO courses (course_name, course_description) VALUES ('Mathematics', 'Description for Mathematics');
