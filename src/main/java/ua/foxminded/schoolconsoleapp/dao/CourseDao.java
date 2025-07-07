@@ -1,7 +1,5 @@
 package ua.foxminded.schoolconsoleapp.dao;
 
-import ua.foxminded.schoolconsoleapp.service.Course;
-
 import java.util.List;
 import java.util.Optional;
 

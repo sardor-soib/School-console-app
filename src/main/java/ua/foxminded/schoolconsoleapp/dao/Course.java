@@ -1,4 +1,4 @@
-package ua.foxminded.schoolconsoleapp.service;
+package ua.foxminded.schoolconsoleapp.dao;
 
 public class Course {
 

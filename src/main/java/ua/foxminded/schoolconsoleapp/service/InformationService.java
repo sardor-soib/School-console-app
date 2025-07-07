@@ -2,6 +2,8 @@ package ua.foxminded.schoolconsoleapp.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import ua.foxminded.schoolconsoleapp.dao.Group;
+import ua.foxminded.schoolconsoleapp.dao.Student;
 
 import java.util.List;
 import java.util.Optional;
