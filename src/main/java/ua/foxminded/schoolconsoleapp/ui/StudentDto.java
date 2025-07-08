@@ -1,7 +1,9 @@
 package ua.foxminded.schoolconsoleapp.ui;
 
+import ua.foxminded.schoolconsoleapp.dao.StudentEntity;
+
 /**
- * DTO for {@link ua.foxminded.schoolconsoleapp.dao.Student}
+ * DTO for {@link StudentEntity}
  */
 public class StudentDto {
     private final int id;
@@ -9,11 +11,15 @@ public class StudentDto {
     private final String lastName;
     private final int groupId;
 
-    public StudentDto(int id, String firstName, String lastName, int groupId) {
-        this.id = id;
-        this.firstName = firstName;
-        this.lastName = lastName;
-        this.groupId = groupId;
+    public StudentDto(Builder builder) {
+        this.id = builder.id;
+        this.firstName = builder.firstName;
+        this.lastName = builder.lastName;
+        this.groupId = builder.groupId;
+    }
+
+    public static Builder builder() {
+        return new Builder();
     }
 
     public int getId() {
@@ -39,5 +45,36 @@ public class StudentDto {
                 "firstName = " + firstName + ", " +
                 "lastName = " + lastName + ", " +
                 "groupId = " + groupId + ")";
+    }
+
+    public static class Builder {
+        private int id;
+        private String firstName;
+        private String lastName;
+        private int groupId;
+
+        public Builder id(int id) {
+            this.id = id;
+            return this;
+        }
+
+        public Builder firstName(String firstName) {
+            this.firstName = firstName;
+            return this;
+        }
+
+        public Builder lastName(String lastName) {
+            this.lastName = lastName;
+            return this;
+        }
+
+        public Builder groupId(int groupId) {
+            this.groupId = groupId;
+            return this;
+        }
+
+        public StudentDto build() {
+            return new StudentDto(this);
+        }
     }
 }

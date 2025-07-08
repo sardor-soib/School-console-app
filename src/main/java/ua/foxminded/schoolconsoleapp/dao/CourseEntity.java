@@ -1,15 +1,15 @@
 package ua.foxminded.schoolconsoleapp.dao;
 
-public class Course {
+public class CourseEntity {
 
     private int id;
     private String name;
     private String description;
 
-    public Course() {
+    public CourseEntity() {
     }
 
-    public Course(int id, String name, String description) {
+    public CourseEntity(int id, String name, String description) {
         this.id = id;
         this.name = name;
         this.description = description;

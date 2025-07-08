@@ -1,10 +1,14 @@
-package ua.foxminded.schoolconsoleapp.service;
+package ua.foxminded.schoolconsoleapp.ui;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Scanner;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -16,26 +20,22 @@ class UserInputTest {
         return new UserInput(scanner);
     }
 
-    @Test
-    void getUserChoice_ShouldReturnValidChoice_WhenInputIsCorrect() {
-        UserInput userInput = createUserInputFromString("2\n");
+    @ParameterizedTest
+    @MethodSource("provideUserChoiceTestCases")
+    void getUserChoice_ShouldReturnExpectedChoice(String input, int expectedChoice, String testDescription) {
+        UserInput userInput = createUserInputFromString(input);
         int choice = userInput.getUserChoice();
-        assertEquals(2, choice);
+        assertEquals(expectedChoice, choice);
     }
 
-    @Test
-    void getUserChoice_ShouldSkipInvalidInputs_ThenReturnValidChoice() {
-        UserInput userInput = createUserInputFromString("abc\n9\n3\n");
-        int choice = userInput.getUserChoice();
-        assertEquals(3, choice);
+    private static Stream<Arguments> provideUserChoiceTestCases() {
+        return Stream.of(
+                Arguments.of("2\n", 2, "Valid input returns correct choice"),
+                Arguments.of("abc\n9\n3\n", 3, "Invalid inputs are skipped until valid choice"),
+                Arguments.of("0\n", 0, "Zero is accepted as valid exit option")
+        );
     }
 
-    @Test
-    void getUserChoice_ShouldReturn0_WhenUserEnters0() {
-        UserInput userInput = createUserInputFromString("0\n");
-        int choice = userInput.getUserChoice();
-        assertEquals(0, choice); // Because "0" is valid exit option according to prompt
-    }
 
     @Test
     void getNumber_ShouldReturnValidNumber() {

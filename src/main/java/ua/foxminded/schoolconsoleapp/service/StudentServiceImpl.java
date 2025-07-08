@@ -1,36 +1,40 @@
 package ua.foxminded.schoolconsoleapp.service;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ua.foxminded.schoolconsoleapp.dao.DAOException;
-import ua.foxminded.schoolconsoleapp.dao.Student;
-import ua.foxminded.schoolconsoleapp.dao.StudentCourseDao;
 import ua.foxminded.schoolconsoleapp.dao.StudentDao;
+import ua.foxminded.schoolconsoleapp.dao.StudentEntity;
 import ua.foxminded.schoolconsoleapp.ui.CourseDto;
-import ua.foxminded.schoolconsoleapp.ui.GroupDto;
 import ua.foxminded.schoolconsoleapp.ui.StudentDto;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
+@Service
+@Transactional
 public class StudentServiceImpl implements StudentService {
-
+    private static final Logger logger = LoggerFactory.getLogger(StudentServiceImpl.class);
     private final StudentDao studentDao;
-    private final StudentCourseDao studentCourseDao;
+    private final StudentMapper studentMapper;
 
-    public StudentServiceImpl(StudentDao studentDao, StudentCourseDao studentCourseDao) {
+    @Autowired
+    public StudentServiceImpl(StudentDao studentDao, StudentMapper studentMapper) {
         this.studentDao = studentDao;
-        this.studentCourseDao = studentCourseDao;
+        this.studentMapper = studentMapper;
     }
 
-    public Student getStudentEntity() {
-        return new Student();
-    }
 
     @Override
     public StudentDto create(StudentDto studentDto) throws DAOException {
         try {
-            return convertToDto(studentDao.create(studentDto.getFirstName(), studentDto.getLastName()));
-        }catch (DAOException e) {
+            logger.trace("Creating student {}", studentDto.getId());
+            StudentEntity student = studentMapper.toEntity(studentDto);
+            return studentMapper.toDto(studentDao.create(student));
+        } catch (DAOException e) {
             throw new DAOException("Error creating student", e);
         }
     }
@@ -38,8 +42,9 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public Optional<StudentDto> getByID(StudentDto studentDto) throws DAOException {
         try {
-            return studentDao.getByID(studentDto.getId()).map(this::convertToDto);
-        }catch (DAOException e) {
+            logger.trace("Getting student {}", studentDto.getId());
+            return studentDao.getByID(studentDto.getId()).map(studentMapper::toDto);
+        } catch (DAOException e) {
             throw new DAOException("Error retrieving student", e);
         }
     }
@@ -47,8 +52,9 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public Optional<List<StudentDto>> findByName(StudentDto studentDto) throws DAOException {
         try {
-            return studentDao.findByName(studentDto.getFirstName(), studentDto.getLastName()).map(this::convertToDtoList);
-        }catch (DAOException e) {
+            logger.trace("Finding student by name {} {}", studentDto.getFirstName(), studentDto.getLastName());
+            return studentDao.findByName(studentDto.getFirstName(), studentDto.getLastName()).map(studentMapper::toDtoList);
+        } catch (DAOException e) {
             throw new DAOException("Error finding student by name", e);
         }
     }
@@ -56,8 +62,9 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public Optional<List<StudentDto>> findByCourseName(CourseDto courseDto) throws DAOException {
         try {
-            return studentDao.findByCourseName(courseDto.getName()).map(this::convertToDtoList);
-        }catch (DAOException e) {
+            logger.trace("Finding student by course name {}", courseDto.getName());
+            return studentDao.findByCourseName(courseDto.getName()).map(studentMapper::toDtoList);
+        } catch (DAOException e) {
             throw new DAOException("Error finding student by course name", e);
         }
     }
@@ -65,30 +72,20 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public StudentDto update(StudentDto studentDto) throws DAOException {
         try {
-            return convertToDto(
-                    studentDao.update(
-                            studentDto.getId(),
-                            studentDto.getFirstName(),
-                            studentDto.getLastName()));
-        }catch (DAOException e) {
+            logger.trace("Updating student {}", studentDto.getId());
+            StudentEntity student = studentMapper.toEntity(studentDto);
+            return studentMapper.toDto(studentDao.update(student));
+        } catch (DAOException e) {
             throw new DAOException("Error updating student", e);
-        }
-    }
-
-    @Override
-    public void assignToGroup(StudentDto studentDto, GroupDto groupDto) throws DAOException {
-        try {
-            studentDao.assignToGroup(studentDto.getId(), groupDto.getId());
-        }catch (DAOException e) {
-            throw new DAOException("Error assigning student to group", e);
         }
     }
 
     @Override
     public void delete(StudentDto studentDto) throws DAOException {
         try {
-            studentDao.delete(studentDto.getId());
-        }catch (DAOException e) {
+            logger.trace("Deleting student {}", studentDto.getId());
+            studentDao.delete(studentMapper.toEntity(studentDto));
+        } catch (DAOException e) {
             throw new DAOException("Error deleting student", e);
         }
     }
@@ -96,48 +93,10 @@ public class StudentServiceImpl implements StudentService {
     @Override
     public Optional<List<StudentDto>> getAll() throws DAOException {
         try {
-            return studentDao.getAll().map(this::convertToDtoList);
-        }catch (DAOException e) {
+            logger.trace("Getting all students");
+            return studentDao.getAll().map(studentMapper::toDtoList);
+        } catch (DAOException e) {
             throw new DAOException("Error retrieving all students", e);
         }
-    }
-    @Override
-    public boolean isAssignedToCourse(StudentDto studentDto, CourseDto courseDto) throws DAOException {
-        try {
-            return studentCourseDao.isAssignedToCourse(studentDto.getId(), courseDto.getId());
-        }catch (DAOException e) {
-            throw new DAOException("Error checking if student is assigned to course", e);
-        }
-    }
-    @Override
-    public void assignToCourse(StudentDto studentDto, CourseDto courseDto) throws DAOException {
-        try {
-            studentCourseDao.assignToCourse(studentDto.getId(), courseDto.getId());
-        }catch (DAOException e) {
-            throw new DAOException("Error assigning student to course", e);
-        }
-    }
-    @Override
-    public void unassignFromCourse(StudentDto studentDto, CourseDto courseDto) throws DAOException {
-        try {
-            studentCourseDao.removeFromCourse(studentDto.getId(), courseDto.getId());
-        }catch (DAOException e) {
-            throw new DAOException("Error unassigning student from course", e);
-        }
-    }
-
-    private StudentDto convertToDto(Student entity) {
-        return new StudentDto(
-                entity.getId(),
-                entity.getFirstName(),
-                entity.getLastName(),
-                entity.getGroupId()
-        );
-    }
-
-    private List<StudentDto> convertToDtoList(List<Student> entities) {
-        return entities.stream()
-                .map(this::convertToDto)
-                .collect(Collectors.toList());
     }
 }

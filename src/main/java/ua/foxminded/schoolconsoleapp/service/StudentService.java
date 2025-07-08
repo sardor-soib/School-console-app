@@ -1,15 +1,17 @@
 package ua.foxminded.schoolconsoleapp.service;
 
+import org.springframework.transaction.annotation.Transactional;
 import ua.foxminded.schoolconsoleapp.dao.DAOException;
-import ua.foxminded.schoolconsoleapp.dao.Student;
 import ua.foxminded.schoolconsoleapp.ui.CourseDto;
-import ua.foxminded.schoolconsoleapp.ui.GroupDto;
 import ua.foxminded.schoolconsoleapp.ui.StudentDto;
 
 import java.util.List;
 import java.util.Optional;
 
+@Transactional(readOnly = true)
 public interface StudentService {
+
+    @Transactional
     StudentDto create(StudentDto studentDto) throws DAOException;
 
     Optional<StudentDto> getByID(StudentDto studentDto) throws DAOException;
@@ -18,18 +20,11 @@ public interface StudentService {
 
     Optional<List<StudentDto>> findByCourseName(CourseDto courseDto) throws DAOException;
 
+    @Transactional
     StudentDto update(StudentDto studentDto) throws DAOException;
 
-    void assignToGroup(StudentDto studentDto, GroupDto groupDto) throws DAOException;
-
+    @Transactional
     void delete(StudentDto studentDto) throws DAOException;
 
     Optional<List<StudentDto>> getAll() throws DAOException;
-
-    boolean isAssignedToCourse(StudentDto studentDto, CourseDto courseDto) throws DAOException;
-
-    void assignToCourse(StudentDto studentDto, CourseDto courseDto) throws DAOException;
-
-    void unassignFromCourse(StudentDto studentDto, CourseDto courseDto) throws DAOException;
-
 }

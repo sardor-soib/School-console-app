@@ -1,15 +1,15 @@
 package ua.foxminded.schoolconsoleapp.dao;
 
 
-public class Group {
+public class GroupEntity {
 
     private int id;
     private String name;
 
-    public Group() {
+    public GroupEntity() {
     }
 
-    public Group(int id, String name) {
+    public GroupEntity(int id, String name) {
         this.id = id;
         this.name = name;
     }

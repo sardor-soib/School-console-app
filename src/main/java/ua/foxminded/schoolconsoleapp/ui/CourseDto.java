@@ -5,10 +5,14 @@ public class CourseDto {
     private final String name;
     private final String description;
 
-    public CourseDto(int id, String name, String description) {
-        this.id = id;
-        this.name = name;
-        this.description = description;
+    private CourseDto(Builder builder) {
+        this.id = builder.id;
+        this.name = builder.name;
+        this.description = builder.description;
+    }
+
+    public static Builder builder() {
+        return new Builder();
     }
 
     public int getId() {
@@ -29,5 +33,30 @@ public class CourseDto {
                 "id = " + id + ", " +
                 "name = " + name + ", " +
                 "description = " + description + ")";
+    }
+
+    public static class Builder {
+        private int id;
+        private String name;
+        private String description;
+
+        public Builder id(int id) {
+            this.id = id;
+            return this;
+        }
+
+        public Builder name(String name) {
+            this.name = name;
+            return this;
+        }
+
+        public Builder description(String description) {
+            this.description = description;
+            return this;
+        }
+
+        public CourseDto build() {
+            return new CourseDto(this);
+        }
     }
 }

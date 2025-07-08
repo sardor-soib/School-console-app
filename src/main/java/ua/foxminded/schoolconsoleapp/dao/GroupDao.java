@@ -1,21 +1,30 @@
 package ua.foxminded.schoolconsoleapp.dao;
 
+import org.springframework.transaction.annotation.Transactional;
+
 import java.util.List;
 import java.util.Optional;
 
 public interface GroupDao {
 
-    Group create(String name) throws DAOException;
+    @Transactional
+    GroupEntity create(GroupEntity group) throws DAOException;
 
-    Optional<Group> getByID(int id) throws DAOException;
+    @Transactional
+    Optional<GroupEntity> getByID(int id) throws DAOException;
 
-    Optional<List<Group>> findByName(String name) throws DAOException;
+    @Transactional
+    Optional<List<GroupEntity>> findByName(String name) throws DAOException;
 
-    Optional<List<Group>> findGroupsByStudentCount(int count) throws DAOException;
+    @Transactional
+    Optional<List<GroupEntity>> findGroupsByStudentCount(int count) throws DAOException;
 
-    Group update(int id, String name) throws DAOException;
+    @Transactional
+    GroupEntity update(GroupEntity group) throws DAOException;
 
-    void delete(int id) throws DAOException;
+    @Transactional
+    void delete(GroupEntity group) throws DAOException;
 
-    Optional<List<Group>> getAll() throws DAOException;
+    @Transactional
+    Optional<List<GroupEntity>> getAll() throws DAOException;
 }

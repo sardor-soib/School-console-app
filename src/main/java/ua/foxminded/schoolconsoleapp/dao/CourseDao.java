@@ -1,19 +1,27 @@
 package ua.foxminded.schoolconsoleapp.dao;
 
+import org.springframework.transaction.annotation.Transactional;
+
 import java.util.List;
 import java.util.Optional;
 
 public interface CourseDao {
-    Course create(String name, String description) throws DAOException;
+    @Transactional
+    CourseEntity create(CourseEntity course) throws DAOException;
 
-    Optional<Course> getByID(int id) throws DAOException;
+    @Transactional
+    Optional<CourseEntity> getByID(int id) throws DAOException;
 
-    Course update(int id, String name, String description) throws DAOException;
+    @Transactional
+    Optional<CourseEntity> findByName(String name) throws DAOException;
 
-    void delete(int id) throws DAOException;
+    @Transactional
+    CourseEntity update(CourseEntity course) throws DAOException;
 
-    Optional<Course> findByName(String name) throws DAOException;
+    @Transactional
+    void delete(CourseEntity course) throws DAOException;
 
-    Optional<List<Course>> getAll() throws DAOException;
+    @Transactional
+    Optional<List<CourseEntity>> getAll() throws DAOException;
 
 }

@@ -1,70 +1,184 @@
 package ua.foxminded.schoolconsoleapp.dao;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
+import org.springframework.transaction.annotation.Transactional;
+import ua.foxminded.schoolconsoleapp.TestcontainersConfiguration;
 
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+@Import(TestcontainersConfiguration.class)
 @SpringBootTest
-@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Sql(scripts = {"classpath:clear_tables.sql",
-        "classpath:group_sample_data.sql"}, executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
+@ActiveProfiles("test")
+@Transactional
+@Sql(scripts = "/sql/create_tables.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_CLASS)
 class JdbcGroupDaoTest {
 
     @Autowired
     private GroupDao groupDao;
 
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    private GroupEntity testGroup;
+
+    @BeforeEach
+    void setUp() {
+        testGroup = new GroupEntity();
+        testGroup.setName("TEST-01");
+    }
+
     @Test
-    void create_ShouldInsertAndReturnGroup() throws Exception {
-        Group created = groupDao.create("CC-03");
+    @Sql("/sql/clear_tables.sql")
+    void create_WithValidData_ShouldCreateNewGroup() throws DAOException {
+        GroupEntity created = groupDao.create(testGroup);
+
         assertNotNull(created);
-        assertEquals("CC-03", created.getName());
+        assertTrue(created.getId() > 0);
+        assertEquals(testGroup.getName(), created.getName());
+
+        // Verify in database
+        Optional<GroupEntity> fromDb = groupDao.getByID(created.getId());
+        assertTrue(fromDb.isPresent());
+        assertEquals(testGroup.getName(), fromDb.get().getName());
     }
 
     @Test
-    void getByID_ShouldReturnCorrectGroup() throws Exception {
-        Optional<Group> group = groupDao.getByID(1);
-        assertEquals("AA-01", group.get().getName());
+    @Sql("/sql/clear_tables.sql")
+    void create_WithNullName_ShouldThrowDAOException() {
+        testGroup.setName(null);
+        assertThrows(DAOException.class, () -> groupDao.create(testGroup));
     }
 
     @Test
-    void getByID_ShouldReturnEmptyGroup_WhenNotFound() throws Exception {
-        Optional<Group> group = groupDao.getByID(999);
-        assertTrue(group.isEmpty());
+    @Sql("/sql/clear_tables.sql")
+    void create_WithDuplicateName_ShouldThrowDAOException() throws DAOException {
+        groupDao.create(testGroup);
+
+        GroupEntity duplicate = new GroupEntity();
+        duplicate.setName(testGroup.getName());
+
+        assertThrows(DAOException.class, () -> groupDao.create(duplicate));
     }
 
     @Test
-    void update_ShouldChangeGroupName() throws Exception {
-        groupDao.update(1, "ZZ-99");
-        Optional<Group> group = groupDao.getByID(1);
-        assertEquals("ZZ-99", group.get().getName());
+    @Sql({"/sql/clear_tables.sql", "/sql/sample_groups.sql"})
+    void getByID_WithExistingId_ShouldReturnGroup() throws DAOException {
+        Optional<GroupEntity> found = groupDao.getByID(1);
+
+        assertTrue(found.isPresent());
+        assertEquals("AA-01", found.get().getName());
     }
 
     @Test
-    void delete_ShouldRemoveGroup() throws Exception {
-        Group toDelete = groupDao.create("DELETE-ME");
-        groupDao.delete(toDelete.getId());
-        Optional<Group> group = groupDao.getByID(toDelete.getId());
-        assertTrue(group.isEmpty());
+    @Sql("/sql/clear_tables.sql")
+    void getByID_WithNonexistentId_ShouldReturnEmpty() throws DAOException {
+        Optional<GroupEntity> found = groupDao.getByID(999);
+        assertFalse(found.isPresent());
     }
 
     @Test
-    void findGroupByStudentCount_ShouldReturnGroupsWithFewerOrEqualStudents() throws Exception {
-        Optional<List<Group>> result = groupDao.findGroupsByStudentCount(2);
-        assertFalse(result.isEmpty());
+    @Sql({"/sql/clear_tables.sql", "/sql/sample_groups.sql"})
+    void findByName_WithExistingName_ShouldReturnGroups() throws DAOException {
+        Optional<List<GroupEntity>> found = groupDao.findByName("AA-01");
+
+        assertTrue(found.isPresent());
+        assertFalse(found.get().isEmpty());
+        assertEquals("AA-01", found.get().get(0).getName());
     }
 
     @Test
-    void findByName_ShouldReturnMatchingGroups() throws Exception {
-        groupDao.create("MATCH-ME");
-        Optional<List<Group>> result = groupDao.findByName("MATCH-ME");
-        assertFalse(result.isEmpty());
-        assertEquals("MATCH-ME", result.get().get(0).getName());
+    @Sql("/sql/clear_tables.sql")
+    void findByName_WithNonexistentName_ShouldReturnEmptyList() throws DAOException {
+        Optional<List<GroupEntity>> found = groupDao.findByName("NONEXISTENT");
+        assertTrue(found.isPresent());
+        assertTrue(found.get().isEmpty());
+    }
+
+    @Test
+    @Sql({"/sql/clear_tables.sql", "/sql/sample_groups.sql"})
+    void getAll_WithExistingGroups_ShouldReturnAllGroups() throws DAOException {
+        Optional<List<GroupEntity>> all = groupDao.getAll();
+
+        assertTrue(all.isPresent());
+        assertFalse(all.get().isEmpty());
+    }
+
+    @Test
+    @Sql("/sql/clear_tables.sql")
+    void getAll_WithNoGroups_ShouldReturnEmptyList() throws DAOException {
+        Optional<List<GroupEntity>> all = groupDao.getAll();
+        assertTrue(all.isPresent());
+        assertTrue(all.get().isEmpty());
+    }
+
+    @Test
+    @Sql({"/sql/clear_tables.sql", "/sql/sample_groups.sql"})
+    void update_WithValidData_ShouldModifyExistingGroup() throws DAOException {
+        GroupEntity toUpdate = new GroupEntity();
+        toUpdate.setId(1);
+        toUpdate.setName("UPDATED-01");
+
+        GroupEntity updated = groupDao.update(toUpdate);
+
+        assertNotNull(updated);
+        assertEquals("UPDATED-01", updated.getName());
+        assertEquals(1, updated.getId());
+
+        // Verify in database
+        Optional<GroupEntity> fromDb = groupDao.getByID(1);
+        assertTrue(fromDb.isPresent());
+        assertEquals("UPDATED-01", fromDb.get().getName());
+    }
+
+    @Test
+    @Sql("/sql/clear_tables.sql")
+    void update_NonexistentGroup_ShouldThrowDAOException() {
+        GroupEntity nonexistent = new GroupEntity();
+        nonexistent.setId(999);
+        nonexistent.setName("Valid Name");
+
+        assertThrows(DAOException.class, () -> groupDao.update(nonexistent));
+    }
+
+    @Test
+    @Sql({"/sql/clear_tables.sql", "/sql/sample_groups.sql"})
+    void delete_ExistingGroup_ShouldRemoveGroup() throws DAOException {
+        GroupEntity toDelete = new GroupEntity();
+        toDelete.setId(1);
+
+        groupDao.delete(toDelete);
+
+        Optional<GroupEntity> found = groupDao.getByID(1);
+        assertFalse(found.isPresent());
+    }
+
+    @Test
+    @Sql({"/sql/clear_tables.sql", "/sql/sample_groups.sql", "/sql/sample_students.sql"})
+    void findGroupsByStudentCount_ShouldReturnMatchingGroups() throws DAOException {
+        Optional<List<GroupEntity>> groups = groupDao.findGroupsByStudentCount(2);
+
+        assertTrue(groups.isPresent());
+        assertFalse(groups.get().isEmpty());
+
+        // Verify each group has correct student count
+        for (GroupEntity group : groups.get()) {
+            Optional<Integer> studentCount = countStudentsInGroup(group.getId());
+            assertTrue(studentCount.isPresent());
+            assertTrue(studentCount.get() <= 2);
+        }
+    }
+
+    private Optional<Integer> countStudentsInGroup(int groupId) {
+        return Optional.ofNullable(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM students WHERE group_id = ?", Integer.class, groupId));
     }
 }

@@ -1,16 +1,16 @@
 package ua.foxminded.schoolconsoleapp.dao;
 
-public class Student {
+public class StudentEntity {
 
     private int id;
     private String firstName;
     private String lastName;
     private int groupId;
 
-    public Student() {
+    public StudentEntity() {
     }
 
-    public Student(int id, String fristName, String lastName) {
+    public StudentEntity(int id, String fristName, String lastName) {
         this.id = id;
         this.firstName = fristName;
         this.lastName = lastName;

@@ -20,23 +20,23 @@ public class JdbcGroupDao implements GroupDao {
     private static final String UPDATE = "update groups set group_name = ? where group_id = ? returning *";
     private static final String DELETE = "delete from groups where group_id = ?";
     private final JdbcTemplate jdbcTemplate;
-    private final RowMapper<Group> groupRowMapper = new GroupRowMapper();
+    private final RowMapper<GroupEntity> groupRowMapper = new GroupRowMapper();
 
     public JdbcGroupDao(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
     @Override
-    public Group create(String name) throws DAOException {
+    public GroupEntity create(GroupEntity group) throws DAOException {
         try {
-            return jdbcTemplate.queryForObject(CREATE, groupRowMapper, name);
+            return jdbcTemplate.queryForObject(CREATE, groupRowMapper, group.getName());
         } catch (Exception e) {
-            throw new DAOException(String.format("Error creating group with name: %s", name), e);
+            throw new DAOException(String.format("Error creating group with name: %s", group.getName()), e);
         }
     }
 
     @Override
-    public Optional<Group> getByID(int id) throws DAOException {
+    public Optional<GroupEntity> getByID(int id) throws DAOException {
         try {
             return Optional.ofNullable(jdbcTemplate.queryForObject(FIND_BY_ID, groupRowMapper, id));
         } catch (EmptyResultDataAccessException e) {
@@ -47,7 +47,7 @@ public class JdbcGroupDao implements GroupDao {
     }
 
     @Override
-    public Optional<List<Group>> findByName(String name) throws DAOException {
+    public Optional<List<GroupEntity>> findByName(String name) throws DAOException {
         try {
             return Optional.of(jdbcTemplate.query(FIND_BY_NAME, groupRowMapper, name));
         } catch (EmptyResultDataAccessException e) {
@@ -56,7 +56,7 @@ public class JdbcGroupDao implements GroupDao {
     }
 
     @Override
-    public Optional<List<Group>> getAll() throws DAOException {
+    public Optional<List<GroupEntity>> getAll() throws DAOException {
         try {
             return Optional.of(jdbcTemplate.query(FIND_ALL, groupRowMapper));
         } catch (Exception e) {
@@ -65,25 +65,25 @@ public class JdbcGroupDao implements GroupDao {
     }
 
     @Override
-    public Group update(int id, String name) throws DAOException {
+    public GroupEntity update(GroupEntity group) throws DAOException {
         try {
-            return jdbcTemplate.queryForObject(UPDATE, groupRowMapper, name, id);
+            return jdbcTemplate.queryForObject(UPDATE, groupRowMapper, group.getName(), group.getId());
         } catch (DataAccessException e) {
-            throw new DAOException(String.format("Error updating group with ID: %d", id), e);
+            throw new DAOException(String.format("Error updating group with ID: %d", group.getId()), e);
         }
     }
 
     @Override
-    public void delete(int id) throws DAOException {
+    public void delete(GroupEntity group) throws DAOException {
         try {
-            jdbcTemplate.update(DELETE, id);
+            jdbcTemplate.update(DELETE, group.getId());
         } catch (DataAccessException e) {
-            throw new DAOException(String.format("Error deleting group with ID: %d", id), e);
+            throw new DAOException(String.format("Error deleting group with ID: %d", group.getId()), e);
         }
     }
 
     @Override
-    public Optional<List<Group>> findGroupsByStudentCount(int count) throws DAOException {
+    public Optional<List<GroupEntity>> findGroupsByStudentCount(int count) throws DAOException {
         try {
             return Optional.of(jdbcTemplate.query(FIND_BY_STUDENT_COUNT, groupRowMapper, count));
         } catch (EmptyResultDataAccessException e) {

@@ -1,34 +1,34 @@
 package ua.foxminded.schoolconsoleapp.service;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 import ua.foxminded.schoolconsoleapp.dao.DAOException;
-import ua.foxminded.schoolconsoleapp.dao.Group;
 import ua.foxminded.schoolconsoleapp.dao.GroupDao;
-import ua.foxminded.schoolconsoleapp.dao.Student;
+import ua.foxminded.schoolconsoleapp.dao.GroupEntity;
 import ua.foxminded.schoolconsoleapp.ui.GroupDto;
-import ua.foxminded.schoolconsoleapp.ui.StudentDto;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
+@Service
 public class GroupServiceImpl implements GroupService {
 
     private final GroupDao groupDao;
+    private final GroupMapper groupMapper;
 
-    public GroupServiceImpl(GroupDao groupDao) {
+    @Autowired
+    public GroupServiceImpl(GroupDao groupDao, GroupMapper groupMapper) {
         this.groupDao = groupDao;
-    }
-
-    public Group getGroupEntity() {
-        return new Group();
+        this.groupMapper = groupMapper;
     }
 
 
     @Override
     public GroupDto create(GroupDto groupDto) throws DomainException {
         try {
-            return convertToDto(groupDao.create(groupDto.getName()));
-        }catch (DAOException e) {
+            GroupEntity group = groupMapper.toEntity(groupDto);
+            return groupMapper.toDto(groupDao.create(group));
+        } catch (DAOException e) {
             throw new DomainException("Error creating group", e);
         }
     }
@@ -36,17 +36,36 @@ public class GroupServiceImpl implements GroupService {
     @Override
     public Optional<GroupDto> getByID(GroupDto groupDto) throws DomainException {
         try {
-            return groupDao.getByID(groupDto.getId()).map(this::convertToDto);
-        }catch (DAOException e) {
+            return groupDao.getByID(groupDto.getId()).map(groupMapper::toDto);
+        } catch (DAOException e) {
             throw new DomainException("Error retrieving group", e);
+        }
+    }
+
+    @Override
+    public Optional<List<GroupDto>> findGroupsByStudentCount(int studentCount) throws DomainException {
+        try {
+            return groupDao.findGroupsByStudentCount(studentCount).map(groupMapper::toDtoList);
+        } catch (DAOException e) {
+            throw new DomainException("Error retrieving groups by student count", e);
+        }
+    }
+
+    @Override
+    public Optional<List<GroupDto>> findByName(GroupDto groupDto) throws DomainException {
+        try {
+            return groupDao.findByName(groupDto.getName()).map(groupMapper::toDtoList);
+        } catch (DAOException e) {
+            throw new DomainException("Error finding group by name", e);
         }
     }
 
     @Override
     public GroupDto update(GroupDto groupDto) throws DomainException {
         try {
-            return convertToDto(groupDao.update(groupDto.getId(), groupDto.getName()));
-        }catch (DAOException e) {
+            GroupEntity group = groupMapper.toEntity(groupDto);
+            return groupMapper.toDto(groupDao.update(group));
+        } catch (DAOException e) {
             throw new DomainException("Error updating group", e);
         }
 
@@ -54,50 +73,19 @@ public class GroupServiceImpl implements GroupService {
 
     @Override
     public void delete(GroupDto groupDto) throws DomainException {
-        try{
-            groupDao.delete(groupDto.getId());
-        }catch (DAOException e) {
-            throw new DomainException("Error deleting group", e);
-        }
-    }
-
-    @Override
-    public Optional<List<GroupDto>> findByName(GroupDto groupDto) throws DomainException {
         try {
-            return groupDao.findByName(groupDto.getName()).map(this::convertToDtoList);
-        }catch (DAOException e){
-            throw new DomainException("Error finding group by name", e);
+            groupDao.delete(groupMapper.toEntity(groupDto));
+        } catch (DAOException e) {
+            throw new DomainException("Error deleting group", e);
         }
     }
 
     @Override
     public Optional<List<GroupDto>> getAll() throws DomainException {
         try {
-            return groupDao.getAll().map(this::convertToDtoList);
-        }catch (DAOException e){
+            return groupDao.getAll().map(groupMapper::toDtoList);
+        } catch (DAOException e) {
             throw new DomainException("Error retrieving all groups", e);
         }
-    }
-
-    @Override
-    public Optional<List<GroupDto>> findGroupsByStudentCount(int studentCount) throws DomainException{
-        try{
-            return groupDao.findGroupsByStudentCount(studentCount).map(this::convertToDtoList);
-        }catch (DAOException e){
-            throw new DomainException("Error retrieving groups by student count", e);
-        }
-    }
-
-    private GroupDto convertToDto(Group entity) {
-        return new GroupDto(
-                entity.getId(),
-                entity.getName()
-        );
-    }
-
-    private List<GroupDto> convertToDtoList(List<Group> entities) {
-        return entities.stream()
-                .map(this::convertToDto)
-                .collect(Collectors.toList());
     }
 }
