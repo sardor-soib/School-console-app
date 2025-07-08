@@ -1,9 +1,6 @@
-package ua.foxminded.schoolconsoleapp.service;
+package ua.foxminded.schoolconsoleapp;
 
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.ComponentScan;
-import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.PropertySource;
+import org.springframework.context.annotation.*;
 import org.springframework.core.env.Environment;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
@@ -12,6 +9,7 @@ import javax.sql.DataSource;
 import java.util.Objects;
 
 @Configuration
+@Profile("!test")
 @PropertySource("classpath:application.properties")
 @ComponentScan(basePackages = "ua.foxminded.schoolconsoleapp")
 public class AppConfig {

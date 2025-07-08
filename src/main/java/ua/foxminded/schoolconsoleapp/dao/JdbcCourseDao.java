@@ -21,23 +21,23 @@ public class JdbcCourseDao implements CourseDao {
     private static final String UPDATE = "update courses set course_name = ?, course_description = ? where course_id = ? returning *";
     private static final String DELETE = "delete from courses where course_id = ?";
     private final JdbcTemplate jdbcTemplate;
-    private final RowMapper<Course> courseRowMapper = new CourseRowMapper();
+    private final RowMapper<CourseEntity> courseRowMapper = new CourseRowMapper();
 
     public JdbcCourseDao(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
     @Override
-    public Course create(String name, String description) throws DAOException {
+    public CourseEntity create(CourseEntity course) throws DAOException {
         try {
-            return jdbcTemplate.queryForObject(CREATE, courseRowMapper, name, description);
+            return jdbcTemplate.queryForObject(CREATE, courseRowMapper, course.getName(), course.getDescription());
         } catch (Exception e) {
-            throw new DAOException(String.format("Error creating course with name: %s", name), e);
+            throw new DAOException(String.format("Error creating course with name: %s", course.getName()), e);
         }
     }
 
     @Override
-    public Optional<Course> getByID(int id) throws DAOException {
+    public Optional<CourseEntity> getByID(int id) throws DAOException {
         try {
             return Optional.ofNullable(jdbcTemplate.queryForObject(GET_BY_ID, courseRowMapper, id));
         } catch (EmptyResultDataAccessException e) {
@@ -48,7 +48,7 @@ public class JdbcCourseDao implements CourseDao {
     }
 
     @Override
-    public Optional<Course> findByName(String name) throws DAOException {
+    public Optional<CourseEntity> findByName(String name) throws DAOException {
         try {
             return Optional.ofNullable(jdbcTemplate.queryForObject(FIND_BY_NAME, courseRowMapper, name));
         } catch (EmptyResultDataAccessException e) {
@@ -59,7 +59,7 @@ public class JdbcCourseDao implements CourseDao {
     }
 
     @Override
-    public Optional<List<Course>> getAll() throws DAOException {
+    public Optional<List<CourseEntity>> getAll() throws DAOException {
         try {
             return Optional.of(jdbcTemplate.query(GET_ALL, courseRowMapper));
         } catch (EmptyResultDataAccessException e) {
@@ -70,20 +70,20 @@ public class JdbcCourseDao implements CourseDao {
     }
 
     @Override
-    public Course update(int id, String name, String description) throws DAOException {
+    public CourseEntity update(CourseEntity course) throws DAOException {
         try {
-            return jdbcTemplate.queryForObject(UPDATE, courseRowMapper, name, description, id);
+            return jdbcTemplate.queryForObject(UPDATE, courseRowMapper, course.getName(), course.getDescription(), course.getId());
         } catch (Exception e) {
-            throw new DAOException(String.format("Error updating course with ID: %d", id), e);
+            throw new DAOException(String.format("Error updating course with ID: %d", course.getId()), e);
         }
     }
 
     @Override
-    public void delete(int id) throws DAOException {
+    public void delete(CourseEntity course) throws DAOException {
         try {
-            jdbcTemplate.update(DELETE, id);
+            jdbcTemplate.update(DELETE, course.getId());
         } catch (Exception e) {
-            throw new DAOException(String.format("Error deleting course with ID: %d", id), e);
+            throw new DAOException(String.format("Error deleting course with ID: %d", course.getId()), e);
         }
     }
 }

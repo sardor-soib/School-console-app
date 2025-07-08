@@ -6,11 +6,11 @@ import ua.foxminded.schoolconsoleapp.service.Course;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-public class CourseRowMapper implements RowMapper<Course> {
+public class CourseRowMapper implements RowMapper<CourseEntity> {
 
     @Override
-    public Course mapRow(ResultSet rs, int rowNum) throws SQLException {
-        Course course = new Course();
+    public CourseEntity mapRow(ResultSet rs, int rowNum) throws SQLException {
+        CourseEntity course = new CourseEntity();
         course.setId(rs.getInt("course_id"));
         course.setName(rs.getString("course_name"));
         course.setDescription(rs.getString("course_description"));

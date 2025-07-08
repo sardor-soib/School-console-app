@@ -6,14 +6,13 @@ import ua.foxminded.schoolconsoleapp.service.Group;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-public class GroupRowMapper implements RowMapper<Group> {
+public class GroupRowMapper implements RowMapper<GroupEntity> {
 
     @Override
-    public Group mapRow(ResultSet rs, int rowNum) throws SQLException {
-        Group group = new Group();
+    public GroupEntity mapRow(ResultSet rs, int rowNum) throws SQLException {
+        GroupEntity group = new GroupEntity();
         group.setId(rs.getInt("group_id"));
         group.setName(rs.getString("group_name"));
         return group;
     }
-
 }
