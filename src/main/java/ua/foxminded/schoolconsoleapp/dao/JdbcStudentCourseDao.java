@@ -2,6 +2,8 @@ package ua.foxminded.schoolconsoleapp.dao;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import ua.foxminded.schoolconsoleapp.dao.course.CourseEntity;
+import ua.foxminded.schoolconsoleapp.dao.student.StudentEntity;
 
 @Repository
 public class JdbcStudentCourseDao implements StudentCourseDao {

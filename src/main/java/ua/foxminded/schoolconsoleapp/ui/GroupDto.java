@@ -1,6 +1,6 @@
 package ua.foxminded.schoolconsoleapp.ui;
 
-import ua.foxminded.schoolconsoleapp.dao.GroupEntity;
+import ua.foxminded.schoolconsoleapp.dao.group.GroupEntity;
 
 /**
  * DTO for {@link GroupEntity}

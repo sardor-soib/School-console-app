@@ -6,6 +6,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import ua.foxminded.schoolconsoleapp.dao.DAOException;
 import ua.foxminded.schoolconsoleapp.service.*;
+import ua.foxminded.schoolconsoleapp.service.course.CourseService;
+import ua.foxminded.schoolconsoleapp.service.enrollment.StudentEnrollmentService;
+import ua.foxminded.schoolconsoleapp.service.group.GroupService;
+import ua.foxminded.schoolconsoleapp.service.student.StudentService;
 
 import java.util.ArrayList;
 import java.util.List;

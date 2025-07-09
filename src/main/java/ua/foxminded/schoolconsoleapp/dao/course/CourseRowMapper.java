@@ -1,4 +1,4 @@
-package ua.foxminded.schoolconsoleapp.dao;
+package ua.foxminded.schoolconsoleapp.dao.course;
 
 import org.springframework.jdbc.core.RowMapper;
 

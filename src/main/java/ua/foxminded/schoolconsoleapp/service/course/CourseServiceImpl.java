@@ -1,9 +1,9 @@
-package ua.foxminded.schoolconsoleapp.service;
+package ua.foxminded.schoolconsoleapp.service.course;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import ua.foxminded.schoolconsoleapp.dao.CourseDao;
-import ua.foxminded.schoolconsoleapp.dao.CourseEntity;
+import ua.foxminded.schoolconsoleapp.dao.course.CourseDao;
+import ua.foxminded.schoolconsoleapp.dao.course.CourseEntity;
 import ua.foxminded.schoolconsoleapp.dao.DAOException;
 import ua.foxminded.schoolconsoleapp.ui.CourseDto;
 
