@@ -1,7 +1,8 @@
-package ua.foxminded.schoolconsoleapp.service;
+package ua.foxminded.schoolconsoleapp.service.student;
 
 import org.springframework.stereotype.Component;
-import ua.foxminded.schoolconsoleapp.dao.StudentEntity;
+import ua.foxminded.schoolconsoleapp.dao.student.StudentEntity;
+import ua.foxminded.schoolconsoleapp.service.EntityDtoMapper;
 import ua.foxminded.schoolconsoleapp.ui.StudentDto;
 
 @Component

@@ -1,6 +1,7 @@
-package ua.foxminded.schoolconsoleapp.dao;
+package ua.foxminded.schoolconsoleapp.dao.group;
 
 import org.springframework.transaction.annotation.Transactional;
+import ua.foxminded.schoolconsoleapp.dao.DAOException;
 
 import java.util.List;
 import java.util.Optional;

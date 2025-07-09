@@ -10,6 +10,8 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.transaction.annotation.Transactional;
 import ua.foxminded.schoolconsoleapp.TestcontainersConfiguration;
+import ua.foxminded.schoolconsoleapp.dao.course.CourseDao;
+import ua.foxminded.schoolconsoleapp.dao.course.CourseEntity;
 
 import java.util.List;
 import java.util.Optional;

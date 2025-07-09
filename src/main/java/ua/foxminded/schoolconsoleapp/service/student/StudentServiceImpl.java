@@ -1,4 +1,4 @@
-package ua.foxminded.schoolconsoleapp.service;
+package ua.foxminded.schoolconsoleapp.service.student;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -6,8 +6,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ua.foxminded.schoolconsoleapp.dao.DAOException;
-import ua.foxminded.schoolconsoleapp.dao.StudentDao;
-import ua.foxminded.schoolconsoleapp.dao.StudentEntity;
+import ua.foxminded.schoolconsoleapp.dao.student.StudentDao;
+import ua.foxminded.schoolconsoleapp.dao.student.StudentEntity;
 import ua.foxminded.schoolconsoleapp.ui.CourseDto;
 import ua.foxminded.schoolconsoleapp.ui.StudentDto;
 

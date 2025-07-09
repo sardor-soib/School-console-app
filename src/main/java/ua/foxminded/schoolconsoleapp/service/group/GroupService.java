@@ -1,6 +1,7 @@
-package ua.foxminded.schoolconsoleapp.service;
+package ua.foxminded.schoolconsoleapp.service.group;
 
 import org.springframework.transaction.annotation.Transactional;
+import ua.foxminded.schoolconsoleapp.service.DomainException;
 import ua.foxminded.schoolconsoleapp.ui.GroupDto;
 
 import java.util.List;
