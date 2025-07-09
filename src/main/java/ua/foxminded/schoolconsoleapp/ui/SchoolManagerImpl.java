@@ -5,7 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import ua.foxminded.schoolconsoleapp.dao.DAOException;
-import ua.foxminded.schoolconsoleapp.service.*;
+import ua.foxminded.schoolconsoleapp.service.DomainException;
 import ua.foxminded.schoolconsoleapp.service.course.CourseService;
 import ua.foxminded.schoolconsoleapp.service.enrollment.StudentEnrollmentService;
 import ua.foxminded.schoolconsoleapp.service.group.GroupService;

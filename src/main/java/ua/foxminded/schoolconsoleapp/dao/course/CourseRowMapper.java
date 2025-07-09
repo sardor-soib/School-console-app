@@ -1,7 +1,6 @@
 package ua.foxminded.schoolconsoleapp.dao.course;
 
 import org.springframework.jdbc.core.RowMapper;
-import ua.foxminded.schoolconsoleapp.service.Course;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
