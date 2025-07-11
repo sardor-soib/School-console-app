@@ -7,7 +7,7 @@ import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.boot.SpringApplication;
 import org.springframework.context.ConfigurableApplicationContext;
-import ua.foxminded.schoolconsoleapp.service.DomainException;
+import ua.foxminded.schoolconsoleapp.service.exception.DomainException;
 import ua.foxminded.schoolconsoleapp.ui.SchoolManager;
 
 import static org.mockito.Mockito.*;

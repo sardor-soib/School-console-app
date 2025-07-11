@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import ua.foxminded.schoolconsoleapp.ui.console.UserInput;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
@@ -22,7 +23,7 @@ class UserInputTest {
 
     @ParameterizedTest
     @MethodSource("provideUserChoiceTestCases")
-    void getUserChoice_ShouldReturnExpectedChoice(String input, int expectedChoice, String testDescription) {
+    void getUserChoice_ShouldReturnExpectedChoice(String input, int expectedChoice) {
         UserInput userInput = createUserInputFromString(input);
         int choice = userInput.getUserChoice();
         assertEquals(expectedChoice, choice);

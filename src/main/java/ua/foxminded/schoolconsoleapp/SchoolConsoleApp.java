@@ -8,7 +8,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
-import ua.foxminded.schoolconsoleapp.service.DomainException;
+import ua.foxminded.schoolconsoleapp.service.exception.DomainException;
 import ua.foxminded.schoolconsoleapp.ui.SchoolManager;
 
 @SpringBootApplication

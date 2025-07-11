@@ -5,6 +5,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import ua.foxminded.schoolconsoleapp.service.exception.DomainException;
+import ua.foxminded.schoolconsoleapp.service.impl.DatabaseInitializationServiceImpl;
 
 import javax.sql.DataSource;
 import java.sql.Connection;

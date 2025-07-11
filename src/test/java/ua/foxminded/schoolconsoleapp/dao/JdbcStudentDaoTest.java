@@ -5,14 +5,13 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
 import org.springframework.transaction.annotation.Transactional;
 import ua.foxminded.schoolconsoleapp.TestcontainersConfiguration;
-import ua.foxminded.schoolconsoleapp.dao.group.GroupEntity;
-import ua.foxminded.schoolconsoleapp.dao.student.StudentDao;
-import ua.foxminded.schoolconsoleapp.dao.student.StudentEntity;
+import ua.foxminded.schoolconsoleapp.dao.entity.GroupEntity;
+import ua.foxminded.schoolconsoleapp.dao.entity.StudentEntity;
+import ua.foxminded.schoolconsoleapp.dao.exception.DAOException;
 
 import java.util.List;
 import java.util.Optional;
@@ -28,9 +27,6 @@ class JdbcStudentDaoTest {
 
     @Autowired
     private StudentDao studentDao;
-
-    @Autowired
-    private JdbcTemplate jdbcTemplate;
 
     private StudentEntity testStudent;
     private GroupEntity testGroup;
