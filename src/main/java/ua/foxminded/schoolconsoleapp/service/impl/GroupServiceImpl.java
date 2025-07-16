@@ -2,11 +2,11 @@ package ua.foxminded.schoolconsoleapp.service.impl;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import ua.foxminded.schoolconsoleapp.dao.exception.DAOException;
 import ua.foxminded.schoolconsoleapp.dao.GroupDao;
 import ua.foxminded.schoolconsoleapp.dao.entity.GroupEntity;
-import ua.foxminded.schoolconsoleapp.dao.exception.DAOException;
-import ua.foxminded.schoolconsoleapp.service.GroupService;
 import ua.foxminded.schoolconsoleapp.service.exception.DomainException;
+import ua.foxminded.schoolconsoleapp.service.GroupService;
 import ua.foxminded.schoolconsoleapp.service.mapper.GroupMapper;
 import ua.foxminded.schoolconsoleapp.ui.dto.GroupDto;
 

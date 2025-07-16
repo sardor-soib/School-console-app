@@ -15,7 +15,7 @@ public interface CourseService {
 
     Optional<CourseDto> getByID(CourseDto courseDto) throws DAOException;
 
-    Optional<List<CourseDto>> findByName(CourseDto courseDto) throws DAOException;
+    Optional<CourseDto> findByName(CourseDto courseDto) throws DAOException;
 
     @Transactional
     CourseDto update(CourseDto courseDto) throws DAOException;

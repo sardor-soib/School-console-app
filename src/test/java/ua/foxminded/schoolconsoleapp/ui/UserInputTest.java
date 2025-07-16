@@ -15,14 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class UserInputTest {
 
-    private static Stream<Arguments> provideUserChoiceTestCases() {
-        return Stream.of(
-                Arguments.of("2\n", 2, "Valid input returns correct choice"),
-                Arguments.of("abc\n9\n3\n", 3, "Invalid inputs are skipped until valid choice"),
-                Arguments.of("0\n", 0, "Zero is accepted as valid exit option")
-        );
-    }
-
     private UserInput createUserInputFromString(String input) {
         ByteArrayInputStream inputStream = new ByteArrayInputStream(input.getBytes(StandardCharsets.UTF_8));
         Scanner scanner = new Scanner(inputStream);
@@ -36,6 +28,15 @@ class UserInputTest {
         int choice = userInput.getUserChoice();
         assertEquals(expectedChoice, choice);
     }
+
+    private static Stream<Arguments> provideUserChoiceTestCases() {
+        return Stream.of(
+                Arguments.of("2\n", 2, "Valid input returns correct choice"),
+                Arguments.of("abc\n9\n3\n", 3, "Invalid inputs are skipped until valid choice"),
+                Arguments.of("0\n", 0, "Zero is accepted as valid exit option")
+        );
+    }
+
 
     @Test
     void getNumber_ShouldReturnValidNumber() {

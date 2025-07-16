@@ -1,51 +1,26 @@
 package ua.foxminded.schoolconsoleapp.dao.entity;
 
-import jakarta.persistence.*;
-
-import java.util.HashSet;
-import java.util.Set;
-
-@Entity
-@Table(name = "students")
 public class StudentEntity {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "student_id", nullable = false)
-    private long id;
-
-    @Column(name = "first_name", nullable = false)
+    private int id;
     private String firstName;
-
-    @Column(name = "last_name", nullable = false)
     private String lastName;
-
-    @Column(name = "group_id")
-    private Long groupId;
-
-    @ManyToMany
-    @JoinTable(
-            name = "students_courses",
-            joinColumns = @JoinColumn(name = "student_id"),
-            inverseJoinColumns = @JoinColumn(name = "course_id")
-    )
-    private Set<CourseEntity> courses = new HashSet<>();
+    private int groupId;
 
     public StudentEntity() {
     }
 
-    public StudentEntity(long id, String firstName, String lastName) {
+    public StudentEntity(int id, String fristName, String lastName) {
         this.id = id;
-        this.firstName = firstName;
+        this.firstName = fristName;
         this.lastName = lastName;
     }
 
-
-    public long getId() {
+    public int getId() {
         return id;
     }
 
-    public void setId(long id) {
+    public void setId(int id) {
         this.id = id;
     }
 
@@ -65,19 +40,11 @@ public class StudentEntity {
         this.lastName = lastName;
     }
 
-    public Long getGroupId() {
+    public int getGroupId() {
         return groupId;
     }
 
-    public void setGroupId(Long groupId) {
+    public void setGroupId(int groupId) {
         this.groupId = groupId;
-    }
-
-    public Set<CourseEntity> getCourses() {
-        return courses;
-    }
-
-    public void setCourses(Set<CourseEntity> courses) {
-        this.courses = courses;
     }
 }

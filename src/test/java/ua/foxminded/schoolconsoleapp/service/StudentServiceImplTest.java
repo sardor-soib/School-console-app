@@ -7,11 +7,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import ua.foxminded.schoolconsoleapp.dao.exception.DAOException;
 import ua.foxminded.schoolconsoleapp.dao.StudentDao;
 import ua.foxminded.schoolconsoleapp.dao.entity.StudentEntity;
-import ua.foxminded.schoolconsoleapp.dao.exception.DAOException;
-import ua.foxminded.schoolconsoleapp.service.impl.StudentServiceImpl;
 import ua.foxminded.schoolconsoleapp.service.mapper.StudentMapper;
+import ua.foxminded.schoolconsoleapp.service.impl.StudentServiceImpl;
 import ua.foxminded.schoolconsoleapp.ui.dto.CourseDto;
 import ua.foxminded.schoolconsoleapp.ui.dto.StudentDto;
 

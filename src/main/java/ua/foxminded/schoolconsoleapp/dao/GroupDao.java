@@ -13,7 +13,7 @@ public interface GroupDao {
     GroupEntity create(GroupEntity group) throws DAOException;
 
     @Transactional
-    Optional<GroupEntity> getByID(long id) throws DAOException;
+    Optional<GroupEntity> getByID(int id) throws DAOException;
 
     @Transactional
     Optional<List<GroupEntity>> findByName(String name) throws DAOException;

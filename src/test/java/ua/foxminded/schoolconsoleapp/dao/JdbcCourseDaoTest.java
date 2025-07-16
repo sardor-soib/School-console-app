@@ -3,23 +3,26 @@ package ua.foxminded.schoolconsoleapp.dao;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.context.annotation.ComponentScan;
-import org.springframework.context.annotation.FilterType;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
+import org.springframework.transaction.annotation.Transactional;
+import ua.foxminded.schoolconsoleapp.TestcontainersConfiguration;
 import ua.foxminded.schoolconsoleapp.dao.entity.CourseEntity;
 import ua.foxminded.schoolconsoleapp.dao.exception.DAOException;
-import ua.foxminded.schoolconsoleapp.dao.jpa.JPACourseDao;
 
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@DataJpaTest(includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = {JPACourseDao.class}))
+@Import(TestcontainersConfiguration.class)
+@SpringBootTest
+@ActiveProfiles("test")
+@Transactional
 @Sql(scripts = "/sql/create_tables.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_CLASS)
-class JPACourseDaoTest {
-
+class JdbcCourseDaoTest {
 
     @Autowired
     private CourseDao courseDao;
@@ -45,13 +48,14 @@ class JPACourseDaoTest {
     }
 
     @Test
+    @Sql("/sql/clear_tables.sql")
     void create_WithNullName_ShouldThrowDAOException() {
         testCourse.setName(null);
         assertThrows(DAOException.class, () -> courseDao.create(testCourse));
     }
 
     @Test
-    @Sql(scripts = {"/sql/clear_tables.sql", "/sql/sample_courses.sql"})
+    @Sql({"/sql/clear_tables.sql", "/sql/sample_courses.sql"})
     void getById_WithExistingId_ShouldReturnCourse() throws DAOException {
         Optional<CourseEntity> found = courseDao.getByID(1);
 
@@ -60,29 +64,30 @@ class JPACourseDaoTest {
     }
 
     @Test
+    @Sql("/sql/clear_tables.sql")
     void getById_WithNonexistentId_ShouldReturnEmpty() throws DAOException {
         Optional<CourseEntity> found = courseDao.getByID(999);
         assertFalse(found.isPresent());
     }
 
     @Test
-    @Sql(scripts = {"/sql/clear_tables.sql", "/sql/sample_courses.sql"})
+    @Sql({"/sql/clear_tables.sql", "/sql/sample_courses.sql"})
     void findByName_WithExistingName_ShouldReturnCourse() throws DAOException {
-        Optional<List<CourseEntity>> found = courseDao.findByName("Mathematics");
+        Optional<CourseEntity> found = courseDao.findByName("Mathematics");
 
         assertTrue(found.isPresent());
-        assertEquals("Mathematics", found.get().get(0).getName());
+        assertEquals("Mathematics", found.get().getName());
     }
 
     @Test
+    @Sql("/sql/clear_tables.sql")
     void findByName_WithNonexistentName_ShouldReturnEmpty() throws DAOException {
-        Optional<List<CourseEntity>> found = courseDao.findByName("Nonexistent Course");
-        assertTrue(found.isPresent());
-        assertTrue(found.get().isEmpty());
+        Optional<CourseEntity> found = courseDao.findByName("Nonexistent Course");
+        assertFalse(found.isPresent());
     }
 
     @Test
-    @Sql(scripts = {"/sql/clear_tables.sql", "/sql/sample_courses.sql"})
+    @Sql({"/sql/clear_tables.sql", "/sql/sample_courses.sql"})
     void getAll_WithExistingCourses_ShouldReturnAllCourses() throws DAOException {
         Optional<List<CourseEntity>> courses = courseDao.getAll();
 
@@ -100,6 +105,7 @@ class JPACourseDaoTest {
     }
 
     @Test
+    @Sql({"/sql/clear_tables.sql", "/sql/sample_courses.sql"})
     void update_WithValidData_ShouldModifyExistingCourse() throws DAOException {
         CourseEntity toUpdate = new CourseEntity();
         toUpdate.setId(1);
@@ -114,6 +120,7 @@ class JPACourseDaoTest {
     }
 
     @Test
+    @Sql("/sql/clear_tables.sql")
     void update_NonexistentCourse_ShouldThrowDAOException() {
         CourseEntity nonexistent = new CourseEntity();
         nonexistent.setId(999);
@@ -124,6 +131,7 @@ class JPACourseDaoTest {
     }
 
     @Test
+    @Sql({"/sql/clear_tables.sql", "/sql/sample_courses.sql"})
     void delete_ExistingCourse_ShouldRemoveCourse() throws DAOException {
         CourseEntity toDelete = new CourseEntity();
         toDelete.setId(1);

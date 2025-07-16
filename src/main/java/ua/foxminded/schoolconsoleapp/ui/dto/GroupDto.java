@@ -6,7 +6,7 @@ import ua.foxminded.schoolconsoleapp.dao.entity.GroupEntity;
  * DTO for {@link GroupEntity}
  */
 public class GroupDto {
-    private final long id;
+    private final int id;
     private final String name;
 
     public GroupDto(Builder builder) {
@@ -18,7 +18,7 @@ public class GroupDto {
         return new Builder();
     }
 
-    public long getId() {
+    public int getId() {
         return id;
     }
 
@@ -34,10 +34,10 @@ public class GroupDto {
     }
 
     public static class Builder {
-        private long id;
+        private int id;
         private String name;
 
-        public Builder id(long id) {
+        public Builder id(int id) {
             this.id = id;
             return this;
         }

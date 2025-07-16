@@ -3,23 +3,27 @@ package ua.foxminded.schoolconsoleapp.dao;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.context.annotation.ComponentScan;
-import org.springframework.context.annotation.FilterType;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
+import org.springframework.transaction.annotation.Transactional;
+import ua.foxminded.schoolconsoleapp.TestcontainersConfiguration;
 import ua.foxminded.schoolconsoleapp.dao.entity.GroupEntity;
 import ua.foxminded.schoolconsoleapp.dao.exception.DAOException;
-import ua.foxminded.schoolconsoleapp.dao.jpa.JPAGroupDao;
 
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@DataJpaTest(includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = {JPAGroupDao.class}))
+@Import(TestcontainersConfiguration.class)
+@SpringBootTest
+@ActiveProfiles("test")
+@Transactional
 @Sql(scripts = "/sql/create_tables.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_CLASS)
-class JPAGroupDaoTest {
+class JdbcGroupDaoTest {
 
     @Autowired
     private GroupDao groupDao;
@@ -139,6 +143,7 @@ class JPAGroupDaoTest {
     }
 
     @Test
+    @Sql("/sql/clear_tables.sql")
     void update_NonexistentGroup_ShouldThrowDAOException() {
         GroupEntity nonexistent = new GroupEntity();
         nonexistent.setId(999);
@@ -167,7 +172,7 @@ class JPAGroupDaoTest {
         assertTrue(groups.isPresent());
         assertFalse(groups.get().isEmpty());
 
-        // Verify each group has the correct student count
+        // Verify each group has correct student count
         for (GroupEntity group : groups.get()) {
             Optional<Integer> studentCount = countStudentsInGroup(group.getId());
             assertTrue(studentCount.isPresent());
@@ -175,7 +180,7 @@ class JPAGroupDaoTest {
         }
     }
 
-    private Optional<Integer> countStudentsInGroup(long groupId) {
+    private Optional<Integer> countStudentsInGroup(int groupId) {
         return Optional.ofNullable(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM students WHERE group_id = ?", Integer.class, groupId));
     }
 }
