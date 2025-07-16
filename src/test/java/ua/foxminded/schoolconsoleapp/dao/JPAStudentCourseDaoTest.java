@@ -1,33 +1,29 @@
 package ua.foxminded.schoolconsoleapp.dao;
 
+import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.ActiveProfiles;
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
 import org.springframework.test.context.jdbc.Sql;
-import org.springframework.transaction.annotation.Transactional;
-import ua.foxminded.schoolconsoleapp.TestcontainersConfiguration;
 import ua.foxminded.schoolconsoleapp.dao.entity.CourseEntity;
 import ua.foxminded.schoolconsoleapp.dao.entity.StudentEntity;
 import ua.foxminded.schoolconsoleapp.dao.exception.DAOException;
+import ua.foxminded.schoolconsoleapp.dao.jpa.JPAStudentCourseDao;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@Import(TestcontainersConfiguration.class)
-@SpringBootTest
-@ActiveProfiles("test")
-@Transactional
+@DataJpaTest(includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = {JPAStudentCourseDao.class}))
 @Sql(scripts = "/sql/create_tables.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_CLASS)
-class JdbcStudentCourseDaoTest {
+class JPAStudentCourseDaoTest {
 
     @Autowired
     private StudentCourseDao studentCourseDao;
 
     @Autowired
-    private JdbcTemplate jdbcTemplate;
+    private EntityManager em;
 
     private StudentEntity student;
     private CourseEntity course;
@@ -56,8 +52,9 @@ class JdbcStudentCourseDaoTest {
     @Sql({"/sql/clear_tables.sql", "/sql/sample_students.sql", "/sql/sample_courses.sql"})
     void isAssignedToCourse_WhenStudentAssigned_ShouldReturnTrue() throws DAOException {
         // Arrange
-        jdbcTemplate.update("INSERT INTO students_courses (student_id, course_id) VALUES (?, ?)",
-                student.getId(), course.getId());
+        em.createNativeQuery("insert into students_courses (student_id, course_id) values (?, ?)")
+                .setParameter(1, student.getId())
+                .setParameter(2, course.getId()).executeUpdate();
 
         // Act
         boolean result = studentCourseDao.isAssignedToCourse(student, course);

@@ -7,11 +7,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import ua.foxminded.schoolconsoleapp.dao.exception.DAOException;
 import ua.foxminded.schoolconsoleapp.dao.CourseDao;
 import ua.foxminded.schoolconsoleapp.dao.entity.CourseEntity;
-import ua.foxminded.schoolconsoleapp.service.mapper.CourseMapper;
+import ua.foxminded.schoolconsoleapp.dao.exception.DAOException;
 import ua.foxminded.schoolconsoleapp.service.impl.CourseServiceImpl;
+import ua.foxminded.schoolconsoleapp.service.mapper.CourseMapper;
 import ua.foxminded.schoolconsoleapp.ui.dto.CourseDto;
 
 import java.util.List;
@@ -36,6 +36,7 @@ class CourseServiceImplTest {
     CourseServiceImpl courseService;
 
     private CourseEntity courseEntity;
+
     private CourseDto courseDto;
 
     @BeforeEach
@@ -96,13 +97,13 @@ class CourseServiceImplTest {
 
     @Test
     void findByName_ShouldReturnCourse_WhenExists() throws DAOException {
-        when(courseDao.findByName("Math")).thenReturn(Optional.of(courseEntity));
+        when(courseDao.findByName("Math")).thenReturn(Optional.of(List.of(courseEntity)));
 
-        Optional<CourseDto> result = courseService.findByName(courseDto);
+        Optional<List<CourseDto>> result = courseService.findByName(courseDto);
 
         assertTrue(result.isPresent());
-        assertEquals(courseDto.getName(), result.get().getName());
-        assertEquals(courseDto.getDescription(), result.get().getDescription());
+        assertEquals(courseDto.getName(), result.get().get(0).getName());
+        assertEquals(courseDto.getDescription(), result.get().get(0).getDescription());
         verify(courseDao).findByName("Math");
     }
 
@@ -110,7 +111,7 @@ class CourseServiceImplTest {
     void findByName_ShouldReturnEmpty_WhenNotExists() throws DAOException {
         when(courseDao.findByName("Math")).thenReturn(Optional.empty());
 
-        Optional<CourseDto> result = courseService.findByName(courseDto);
+        Optional<List<CourseDto>> result = courseService.findByName(courseDto);
 
         assertTrue(result.isEmpty());
         verify(courseDao).findByName("Math");

@@ -3,27 +3,23 @@ package ua.foxminded.schoolconsoleapp.dao;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.context.annotation.Import;
-import org.springframework.test.context.ActiveProfiles;
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
 import org.springframework.test.context.jdbc.Sql;
-import org.springframework.transaction.annotation.Transactional;
-import ua.foxminded.schoolconsoleapp.TestcontainersConfiguration;
 import ua.foxminded.schoolconsoleapp.dao.entity.GroupEntity;
 import ua.foxminded.schoolconsoleapp.dao.entity.StudentEntity;
 import ua.foxminded.schoolconsoleapp.dao.exception.DAOException;
+import ua.foxminded.schoolconsoleapp.dao.jpa.JPAStudentDao;
 
 import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@Import(TestcontainersConfiguration.class)
-@SpringBootTest
-@ActiveProfiles("test")
-@Transactional
+@DataJpaTest(includeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = {JPAStudentDao.class}))
 @Sql(scripts = "/sql/create_tables.sql", executionPhase = Sql.ExecutionPhase.BEFORE_TEST_CLASS)
-class JdbcStudentDaoTest {
+class JPAStudentDaoTest {
 
     @Autowired
     private StudentDao studentDao;
@@ -34,7 +30,6 @@ class JdbcStudentDaoTest {
     @BeforeEach
     void setUp() {
         testStudent = new StudentEntity();
-        testStudent.setId(1);
         testStudent.setFirstName("Alice");
         testStudent.setLastName("Smith");
 
@@ -144,6 +139,7 @@ class JdbcStudentDaoTest {
     @Test
     @Sql({"/sql/clear_tables.sql", "/sql/sample_students.sql", "/sql/sample_groups.sql"})
     void assignToGroup_ShouldUpdateStudentGroup() throws DAOException {
+        testStudent.setId(1);
         studentDao.assignToGroup(testStudent, testGroup);
         assertTrue(studentDao.isAssignedToGroup(testStudent, testGroup));
     }

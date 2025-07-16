@@ -2,9 +2,9 @@ package ua.foxminded.schoolconsoleapp.service.impl;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import ua.foxminded.schoolconsoleapp.dao.exception.DAOException;
 import ua.foxminded.schoolconsoleapp.dao.CourseDao;
 import ua.foxminded.schoolconsoleapp.dao.entity.CourseEntity;
+import ua.foxminded.schoolconsoleapp.dao.exception.DAOException;
 import ua.foxminded.schoolconsoleapp.service.CourseService;
 import ua.foxminded.schoolconsoleapp.service.mapper.CourseMapper;
 import ua.foxminded.schoolconsoleapp.ui.dto.CourseDto;
@@ -63,9 +63,9 @@ public class CourseServiceImpl implements CourseService {
     }
 
     @Override
-    public Optional<CourseDto> findByName(CourseDto courseDto) throws DAOException {
+    public Optional<List<CourseDto>> findByName(CourseDto courseDto) throws DAOException {
         try {
-            return courseDao.findByName(courseDto.getName()).map(courseMapper::toDto);
+            return courseDao.findByName(courseDto.getName()).map(courseMapper::toDtoList);
         } catch (DAOException e) {
             throw new DAOException("Error finding course by name", e);
         }
