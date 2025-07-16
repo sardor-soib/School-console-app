@@ -15,7 +15,7 @@ public interface CourseDao {
     Optional<CourseEntity> getByID(int id) throws DAOException;
 
     @Transactional
-    Optional<CourseEntity> findByName(String name) throws DAOException;
+    Optional<List<CourseEntity>> findByName(String name) throws DAOException;
 
     @Transactional
     CourseEntity update(CourseEntity course) throws DAOException;

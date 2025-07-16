@@ -14,7 +14,7 @@ public interface StudentDao {
     StudentEntity create(StudentEntity student) throws DAOException;
 
     @Transactional
-    Optional<StudentEntity> getByID(int id) throws DAOException;
+    Optional<StudentEntity> getByID(long id) throws DAOException;
 
     @Transactional
     Optional<List<StudentEntity>> findByName(String firstName, String lastName) throws DAOException;

@@ -1,23 +1,23 @@
-package ua.foxminded.schoolconsoleapp.dao.jdbc;
+package ua.foxminded.schoolconsoleapp.dao.jpa;
 
+import jakarta.persistence.EntityManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
-import ua.foxminded.schoolconsoleapp.dao.exception.DAOException;
 import ua.foxminded.schoolconsoleapp.dao.DatabaseStatusDao;
+import ua.foxminded.schoolconsoleapp.dao.exception.DAOException;
 
 @Repository
-public class JdbcDatabaseStatusDao implements DatabaseStatusDao {
-    private static final Logger logger = LoggerFactory.getLogger(JdbcDatabaseStatusDao.class);
+public class JPADatabaseStatusDao implements DatabaseStatusDao {
+    private static final Logger logger = LoggerFactory.getLogger(JPADatabaseStatusDao.class);
     private static final String CHECK_TABLES_EXIST =
-            "select exists (select from information_schema.tables where table_name = ?) as table_exists";
+            "SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = ?)";
     private static final String[] REQUIRED_TABLES = {"groups", "students", "courses"};
 
-    private final JdbcTemplate jdbcTemplate;
+    private final EntityManager em;
 
-    public JdbcDatabaseStatusDao(JdbcTemplate jdbcTemplate) {
-        this.jdbcTemplate = jdbcTemplate;
+    public JPADatabaseStatusDao(EntityManager em) {
+        this.em = em;
     }
 
     @Override
@@ -25,9 +25,10 @@ public class JdbcDatabaseStatusDao implements DatabaseStatusDao {
         try {
             logger.trace("Checking database status");
 
-            // First check if all required tables exist
             for (String table : REQUIRED_TABLES) {
-                Boolean exists = jdbcTemplate.queryForObject(CHECK_TABLES_EXIST, Boolean.class, table);
+                Boolean exists = (Boolean) em.createNativeQuery(CHECK_TABLES_EXIST)
+                        .setParameter(1, table)
+                        .getSingleResult();
                 if (exists == null || !exists) {
                     return false;
                 }

@@ -6,10 +6,10 @@ import ua.foxminded.schoolconsoleapp.dao.entity.StudentEntity;
  * DTO for {@link StudentEntity}
  */
 public class StudentDto {
-    private final int id;
+    private final long id;
     private final String firstName;
     private final String lastName;
-    private final int groupId;
+    private final long groupId;
 
     public StudentDto(Builder builder) {
         this.id = builder.id;
@@ -22,7 +22,7 @@ public class StudentDto {
         return new Builder();
     }
 
-    public int getId() {
+    public long getId() {
         return id;
     }
 
@@ -34,7 +34,7 @@ public class StudentDto {
         return lastName;
     }
 
-    public int getGroupId() {
+    public long getGroupId() {
         return groupId;
     }
 
@@ -48,12 +48,12 @@ public class StudentDto {
     }
 
     public static class Builder {
-        private int id;
+        private long id;
         private String firstName;
         private String lastName;
-        private int groupId;
+        private long groupId;
 
-        public Builder id(int id) {
+        public Builder id(long id) {
             this.id = id;
             return this;
         }
@@ -68,7 +68,7 @@ public class StudentDto {
             return this;
         }
 
-        public Builder groupId(int groupId) {
+        public Builder groupId(long groupId) {
             this.groupId = groupId;
             return this;
         }
