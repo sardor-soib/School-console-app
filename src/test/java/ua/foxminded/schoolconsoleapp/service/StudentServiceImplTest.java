@@ -7,7 +7,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import ua.foxminded.schoolconsoleapp.dao.StudentDao;
+import ua.foxminded.schoolconsoleapp.dao.StudentRepository;
 import ua.foxminded.schoolconsoleapp.dao.entity.StudentEntity;
 import ua.foxminded.schoolconsoleapp.dao.exception.DAOException;
 import ua.foxminded.schoolconsoleapp.service.impl.StudentServiceImpl;
@@ -15,6 +15,7 @@ import ua.foxminded.schoolconsoleapp.service.mapper.StudentMapper;
 import ua.foxminded.schoolconsoleapp.ui.dto.CourseDto;
 import ua.foxminded.schoolconsoleapp.ui.dto.StudentDto;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,7 +29,7 @@ import static org.mockito.Mockito.*;
 class StudentServiceImplTest {
 
     @MockitoBean
-    StudentDao studentDao;
+    StudentRepository studentRepository;
 
     @MockitoBean
     StudentMapper studentMapper;
@@ -53,19 +54,19 @@ class StudentServiceImplTest {
 
     @Test
     void create_ShouldCreateAndReturnStudent() throws DAOException {
-        when(studentDao.create(any(StudentEntity.class))).thenReturn(studentEntity);
+        when(studentRepository.save(any(StudentEntity.class))).thenReturn(studentEntity);
 
         StudentDto result = studentService.create(studentDto);
 
         assertNotNull(result);
         assertEquals(studentDto.getFirstName(), result.getFirstName());
         assertEquals(studentDto.getLastName(), result.getLastName());
-        verify(studentDao).create(any(StudentEntity.class));
+        verify(studentRepository).save(any(StudentEntity.class));
     }
 
     @Test
     void create_ShouldThrowDAOException_WhenDaoFails() throws DAOException {
-        when(studentDao.create(any(StudentEntity.class)))
+        when(studentRepository.save(any(StudentEntity.class)))
                 .thenThrow(new DAOException("Database error"));
 
         assertThrows(DAOException.class, () -> studentService.create(studentDto));
@@ -73,85 +74,85 @@ class StudentServiceImplTest {
 
     @Test
     void getById_ShouldReturnStudent_WhenExists() throws DAOException {
-        when(studentDao.getByID(1)).thenReturn(Optional.of(studentEntity));
+        when(studentRepository.findById(1L)).thenReturn(Optional.of(studentEntity));
 
         Optional<StudentDto> result = studentService.getByID(studentDto);
 
         assertTrue(result.isPresent());
         assertEquals(studentDto.getFirstName(), result.get().getFirstName());
-        verify(studentDao).getByID(1);
+        verify(studentRepository).findById(1L);
     }
 
     @Test
     void getById_ShouldReturnEmpty_WhenNotExists() throws DAOException {
-        when(studentDao.getByID(1)).thenReturn(Optional.empty());
+        when(studentRepository.findById(1L)).thenReturn(Optional.empty());
 
         Optional<StudentDto> result = studentService.getByID(studentDto);
 
         assertTrue(result.isEmpty());
-        verify(studentDao).getByID(1);
+        verify(studentRepository).findById(1L);
     }
 
     @Test
     void findByName_ShouldReturnStudents_WhenFound() throws DAOException {
         List<StudentEntity> students = List.of(studentEntity);
-        when(studentDao.findByName("John", "Doe")).thenReturn(Optional.of(students));
+        when(studentRepository.findByName("John", "Doe")).thenReturn(students);
 
         Optional<List<StudentDto>> result = studentService.findByName(studentDto);
 
         assertTrue(result.isPresent());
         assertEquals(1, result.get().size());
         assertEquals(studentDto.getFirstName(), result.get().get(0).getFirstName());
-        verify(studentDao).findByName("John", "Doe");
+        verify(studentRepository).findByName("John", "Doe");
     }
 
     @Test
     void findByName_ShouldReturnEmpty_WhenNotFound() throws DAOException {
-        when(studentDao.findByName("John", "Doe")).thenReturn(Optional.empty());
+        when(studentRepository.findByName("John", "Doe")).thenReturn(new ArrayList<>());
 
         Optional<List<StudentDto>> result = studentService.findByName(studentDto);
 
         assertTrue(result.isEmpty());
-        verify(studentDao).findByName("John", "Doe");
+        verify(studentRepository).findByName("John", "Doe");
     }
 
     @Test
     void findByCourseName_ShouldReturnStudents_WhenFound() throws DAOException {
         List<StudentEntity> students = List.of(studentEntity);
-        when(studentDao.findByCourseName("Math")).thenReturn(Optional.of(students));
+        when(studentRepository.findByCourseName("Math")).thenReturn(Optional.of(students));
 
         Optional<List<StudentDto>> result = studentService.findByCourseName(courseDto);
 
         assertTrue(result.isPresent());
         assertEquals(1, result.get().size());
         assertEquals(studentDto.getFirstName(), result.get().get(0).getFirstName());
-        verify(studentDao).findByCourseName("Math");
+        verify(studentRepository).findByCourseName("Math");
     }
 
     @Test
     void findByCourseName_ShouldReturnEmpty_WhenNotFound() throws DAOException {
-        when(studentDao.findByCourseName("Math")).thenReturn(Optional.empty());
+        when(studentRepository.findByCourseName("Math")).thenReturn(Optional.empty());
 
         Optional<List<StudentDto>> result = studentService.findByCourseName(courseDto);
 
         assertTrue(result.isEmpty());
-        verify(studentDao).findByCourseName("Math");
+        verify(studentRepository).findByCourseName("Math");
     }
 
     @Test
     void update_ShouldUpdateAndReturnStudent() throws DAOException {
-        when(studentDao.update(any(StudentEntity.class))).thenReturn(studentEntity);
+        when(studentRepository.save(any(StudentEntity.class))).thenReturn(studentEntity);
 
         StudentDto result = studentService.update(studentDto);
 
         assertNotNull(result);
         assertEquals(studentDto.getFirstName(), result.getFirstName());
-        verify(studentDao).update(any(StudentEntity.class));
+        verify(studentRepository).save(any(StudentEntity.class));
     }
 
     @Test
     void update_ShouldThrowDAOException_WhenDaoFails() throws DAOException {
-        when(studentDao.update(any(StudentEntity.class)))
+        when(studentRepository.save(any(StudentEntity.class)))
                 .thenThrow(new DAOException("Database error"));
 
         assertThrows(DAOException.class, () -> studentService.update(studentDto));
@@ -159,16 +160,16 @@ class StudentServiceImplTest {
 
     @Test
     void delete_ShouldDeleteStudent() throws DAOException {
-        doNothing().when(studentDao).delete(any(StudentEntity.class));
+        doNothing().when(studentRepository).delete(any(StudentEntity.class));
 
         assertDoesNotThrow(() -> studentService.delete(studentDto));
-        verify(studentDao).delete(any(StudentEntity.class));
+        verify(studentRepository).delete(any(StudentEntity.class));
     }
 
     @Test
     void delete_ShouldThrowDAOException_WhenDaoFails() throws DAOException {
         doThrow(new DAOException("Database error"))
-                .when(studentDao).delete(any(StudentEntity.class));
+                .when(studentRepository).delete(any(StudentEntity.class));
 
         assertThrows(DAOException.class, () -> studentService.delete(studentDto));
     }
@@ -176,23 +177,23 @@ class StudentServiceImplTest {
     @Test
     void getAll_ShouldReturnAllStudents() throws DAOException {
         List<StudentEntity> students = List.of(studentEntity);
-        when(studentDao.getAll()).thenReturn(Optional.of(students));
+        when(studentRepository.findAll()).thenReturn(students);
 
         Optional<List<StudentDto>> result = studentService.getAll();
 
         assertTrue(result.isPresent());
         assertEquals(1, result.get().size());
         assertEquals(studentDto.getFirstName(), result.get().get(0).getFirstName());
-        verify(studentDao).getAll();
+        verify(studentRepository).findAll();
     }
 
     @Test
     void getAll_ShouldReturnEmpty_WhenNoStudents() throws DAOException {
-        when(studentDao.getAll()).thenReturn(Optional.empty());
+        when(studentRepository.findAll()).thenReturn(new ArrayList<>());
 
         Optional<List<StudentDto>> result = studentService.getAll();
 
         assertTrue(result.isEmpty());
-        verify(studentDao).getAll();
+        verify(studentRepository).findAll();
     }
 }

@@ -1,1 +1,0 @@
-INSERT INTO students_courses (student_id, course_id) VALUES (1, 1); -- Assign first student to Mathematics

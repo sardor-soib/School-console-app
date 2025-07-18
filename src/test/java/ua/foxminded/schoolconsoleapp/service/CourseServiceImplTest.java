@@ -7,13 +7,15 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import ua.foxminded.schoolconsoleapp.dao.CourseDao;
+import ua.foxminded.schoolconsoleapp.dao.CourseRepository;
 import ua.foxminded.schoolconsoleapp.dao.entity.CourseEntity;
 import ua.foxminded.schoolconsoleapp.dao.exception.DAOException;
 import ua.foxminded.schoolconsoleapp.service.impl.CourseServiceImpl;
 import ua.foxminded.schoolconsoleapp.service.mapper.CourseMapper;
 import ua.foxminded.schoolconsoleapp.ui.dto.CourseDto;
 
+import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -27,7 +29,7 @@ import static org.mockito.Mockito.*;
 class CourseServiceImplTest {
 
     @MockitoBean
-    CourseDao courseDao;
+    CourseRepository courseRepository;
 
     @MockitoBean
     CourseMapper courseMapper;
@@ -38,6 +40,7 @@ class CourseServiceImplTest {
     private CourseEntity courseEntity;
 
     private CourseDto courseDto;
+
 
     @BeforeEach
     void setUp() {
@@ -55,19 +58,19 @@ class CourseServiceImplTest {
 
     @Test
     void create_ShouldCreateAndReturnCourse() throws DAOException {
-        when(courseDao.create(any(CourseEntity.class))).thenReturn(courseEntity);
+        when(courseRepository.save(any(CourseEntity.class))).thenReturn(courseEntity);
 
         CourseDto result = courseService.create(courseDto);
 
         assertNotNull(result);
         assertEquals(courseDto.getName(), result.getName());
         assertEquals(courseDto.getDescription(), result.getDescription());
-        verify(courseDao).create(any(CourseEntity.class));
+        verify(courseRepository).save(any(CourseEntity.class));
     }
 
     @Test
     void create_ShouldThrowDAOException_WhenDaoFails() throws DAOException {
-        when(courseDao.create(any(CourseEntity.class)))
+        when(courseRepository.save(any(CourseEntity.class)))
                 .thenThrow(new DAOException("Database error"));
 
         assertThrows(DAOException.class, () -> courseService.create(courseDto));
@@ -75,63 +78,63 @@ class CourseServiceImplTest {
 
     @Test
     void getById_ShouldReturnCourse_WhenExists() throws DAOException {
-        when(courseDao.getByID(1)).thenReturn(Optional.of(courseEntity));
+        when(courseRepository.findById(1L)).thenReturn(Optional.of(courseEntity));
 
         Optional<CourseDto> result = courseService.getByID(courseDto);
 
         assertTrue(result.isPresent());
         assertEquals(courseDto.getName(), result.get().getName());
         assertEquals(courseDto.getDescription(), result.get().getDescription());
-        verify(courseDao).getByID(1);
+        verify(courseRepository).findById(1L);
     }
 
     @Test
     void getById_ShouldReturnEmpty_WhenNotExists() throws DAOException {
-        when(courseDao.getByID(1)).thenReturn(Optional.empty());
+        when(courseRepository.findById(1L)).thenReturn(Optional.empty());
 
         Optional<CourseDto> result = courseService.getByID(courseDto);
 
         assertTrue(result.isEmpty());
-        verify(courseDao).getByID(1);
+        verify(courseRepository).findById(1L);
     }
 
     @Test
-    void findByName_ShouldReturnCourse_WhenExists() throws DAOException {
-        when(courseDao.findByName("Math")).thenReturn(Optional.of(List.of(courseEntity)));
+    void findByName_ShouldReturnCourse_WhenExists() throws DAOException, SQLException {
+        when(courseRepository.findByName("Math")).thenReturn(Optional.of(List.of(courseEntity)));
 
         Optional<List<CourseDto>> result = courseService.findByName(courseDto);
 
         assertTrue(result.isPresent());
         assertEquals(courseDto.getName(), result.get().get(0).getName());
         assertEquals(courseDto.getDescription(), result.get().get(0).getDescription());
-        verify(courseDao).findByName("Math");
+        verify(courseRepository).findByName("Math");
     }
 
     @Test
-    void findByName_ShouldReturnEmpty_WhenNotExists() throws DAOException {
-        when(courseDao.findByName("Math")).thenReturn(Optional.empty());
+    void findByName_ShouldReturnEmpty_WhenNotExists() throws DAOException, SQLException {
+        when(courseRepository.findByName("Math")).thenReturn(Optional.empty());
 
         Optional<List<CourseDto>> result = courseService.findByName(courseDto);
 
         assertTrue(result.isEmpty());
-        verify(courseDao).findByName("Math");
+        verify(courseRepository).findByName("Math");
     }
 
     @Test
     void update_ShouldUpdateAndReturnCourse() throws DAOException {
-        when(courseDao.update(any(CourseEntity.class))).thenReturn(courseEntity);
+        when(courseRepository.save(any(CourseEntity.class))).thenReturn(courseEntity);
 
         CourseDto result = courseService.update(courseDto);
 
         assertNotNull(result);
         assertEquals(courseDto.getName(), result.getName());
         assertEquals(courseDto.getDescription(), result.getDescription());
-        verify(courseDao).update(any(CourseEntity.class));
+        verify(courseRepository).save(any(CourseEntity.class));
     }
 
     @Test
     void update_ShouldThrowDAOException_WhenDaoFails() throws DAOException {
-        when(courseDao.update(any(CourseEntity.class)))
+        when(courseRepository.save(any(CourseEntity.class)))
                 .thenThrow(new DAOException("Database error"));
 
         assertThrows(DAOException.class, () -> courseService.update(courseDto));
@@ -139,16 +142,16 @@ class CourseServiceImplTest {
 
     @Test
     void delete_ShouldDeleteCourse() throws DAOException {
-        doNothing().when(courseDao).delete(any(CourseEntity.class));
+        doNothing().when(courseRepository).delete(any(CourseEntity.class));
 
         assertDoesNotThrow(() -> courseService.delete(courseDto));
-        verify(courseDao).delete(any(CourseEntity.class));
+        verify(courseRepository).delete(any(CourseEntity.class));
     }
 
     @Test
     void delete_ShouldThrowDAOException_WhenDaoFails() throws DAOException {
         doThrow(new DAOException("Database error"))
-                .when(courseDao).delete(any(CourseEntity.class));
+                .when(courseRepository).delete(any(CourseEntity.class));
 
         assertThrows(DAOException.class, () -> courseService.delete(courseDto));
     }
@@ -156,7 +159,7 @@ class CourseServiceImplTest {
     @Test
     void getAll_ShouldReturnAllCourses() throws DAOException {
         List<CourseEntity> courses = List.of(courseEntity);
-        when(courseDao.getAll()).thenReturn(Optional.of(courses));
+        when(courseRepository.findAll()).thenReturn(courses);
 
         Optional<List<CourseDto>> result = courseService.getAll();
 
@@ -164,16 +167,16 @@ class CourseServiceImplTest {
         assertEquals(1, result.get().size());
         assertEquals(courseDto.getName(), result.get().get(0).getName());
         assertEquals(courseDto.getDescription(), result.get().get(0).getDescription());
-        verify(courseDao).getAll();
+        verify(courseRepository).findAll();
     }
 
     @Test
     void getAll_ShouldReturnEmpty_WhenNoCourses() throws DAOException {
-        when(courseDao.getAll()).thenReturn(Optional.empty());
+        when(courseRepository.findAll()).thenReturn(new ArrayList<>());
 
         Optional<List<CourseDto>> result = courseService.getAll();
 
         assertTrue(result.isEmpty());
-        verify(courseDao).getAll();
+        verify(courseRepository).findAll();
     }
 }
