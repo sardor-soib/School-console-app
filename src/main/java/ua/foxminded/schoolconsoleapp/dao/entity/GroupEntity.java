@@ -9,15 +9,18 @@ public class GroupEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "group_id", nullable = false)
-    private long id;
+    private Long id;
 
     @Column(name = "group_name", nullable = false, unique = true)
     private String name;
 
+    @Transient
+    private int studentCount;
+
     public GroupEntity() {
     }
 
-    public GroupEntity(long id, String name) {
+    public GroupEntity(Long id, String name) {
         this.id = id;
         this.name = name;
     }
@@ -26,7 +29,7 @@ public class GroupEntity {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
@@ -37,5 +40,14 @@ public class GroupEntity {
     public void setName(String name) {
         this.name = name;
     }
+
+    public int getStudentCount() {
+        return studentCount;
+    }
+
+    public void setStudentCount(int studentCount) {
+        this.studentCount = studentCount;
+    }
+
 
 }

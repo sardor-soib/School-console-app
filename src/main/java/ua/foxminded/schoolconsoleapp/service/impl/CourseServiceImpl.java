@@ -23,24 +23,18 @@ public class CourseServiceImpl implements CourseService {
     public CourseServiceImpl(CourseRepository courseRepository, CourseMapper courseMapper) {
         this.courseRepository = courseRepository;
         this.courseMapper = courseMapper;
-        
+
     }
 
     @Override
-    public CourseDto create(CourseDto courseDto) {
+    public CourseDto save(CourseDto courseDto) {
         CourseEntity course = courseMapper.toEntity(courseDto);
         return courseMapper.toDto(courseRepository.save(course));
     }
 
     @Override
     public Optional<CourseDto> getByID(CourseDto courseDto) {
-        return courseRepository.findById(courseDto.getId()).map(courseMapper::toDto);
-    }
-
-    @Override
-    public CourseDto update(CourseDto courseDto) {
-        CourseEntity course = courseMapper.toEntity(courseDto);
-        return courseMapper.toDto(courseRepository.save(course));
+        return courseRepository.findById(courseDto.id()).map(courseMapper::toDto);
     }
 
     @Override
@@ -51,7 +45,7 @@ public class CourseServiceImpl implements CourseService {
     @Override
     public Optional<List<CourseDto>> findByName(CourseDto courseDto) throws DAOException {
         try {
-            return courseRepository.findByName(courseDto.getName()).map(courseMapper::toDtoList);
+            return courseRepository.findByName(courseDto.name()).map(courseMapper::toDtoList);
         } catch (SQLException e) {
             throw new DAOException("Error finding course by name", e);
         }

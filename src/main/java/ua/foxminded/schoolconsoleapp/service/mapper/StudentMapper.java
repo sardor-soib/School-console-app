@@ -5,6 +5,8 @@ import ua.foxminded.schoolconsoleapp.dao.entity.StudentEntity;
 import ua.foxminded.schoolconsoleapp.service.EntityDtoMapper;
 import ua.foxminded.schoolconsoleapp.ui.dto.StudentDto;
 
+import java.util.List;
+
 @Component
 public class StudentMapper implements EntityDtoMapper<StudentEntity, StudentDto> {
 
@@ -21,10 +23,21 @@ public class StudentMapper implements EntityDtoMapper<StudentEntity, StudentDto>
     @Override
     public StudentEntity toEntity(StudentDto dto) {
         StudentEntity entity = new StudentEntity();
-        entity.setId(dto.getId());
-        entity.setFirstName(dto.getFirstName());
-        entity.setLastName(dto.getLastName());
-        entity.setGroupId(dto.getGroupId());
+        entity.setFirstName(dto.firstName());
+        entity.setLastName(dto.lastName());
+        entity.setGroupId(dto.groupId());
         return entity;
+    }
+
+    @Override
+    public List<StudentDto> toDtoList(List<StudentEntity> entities) {
+        return entities.stream()
+                .map(this::toDto).toList();
+    }
+
+    @Override
+    public List<StudentEntity> toEntityList(List<StudentDto> dtos) {
+        return dtos.stream()
+                .map(this::toEntity).toList();
     }
 }

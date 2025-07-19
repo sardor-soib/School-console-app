@@ -44,9 +44,9 @@ class CourseServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        courseEntity = new CourseEntity(1, "Math", "Math Description");
+        courseEntity = new CourseEntity(1L, "Math", "Math Description");
         courseDto = CourseDto.builder()
-                .id(1)
+                .id(1L)
                 .name("Math")
                 .description("Math Description")
                 .build();
@@ -57,10 +57,10 @@ class CourseServiceImplTest {
     }
 
     @Test
-    void create_ShouldCreateAndReturnCourse() throws DAOException {
+    void save_ShouldSaveAndReturnCourse() {
         when(courseRepository.save(any(CourseEntity.class))).thenReturn(courseEntity);
 
-        CourseDto result = courseService.create(courseDto);
+        CourseDto result = courseService.save(courseDto);
 
         assertNotNull(result);
         assertEquals(courseDto.getName(), result.getName());
@@ -69,15 +69,7 @@ class CourseServiceImplTest {
     }
 
     @Test
-    void create_ShouldThrowDAOException_WhenDaoFails() throws DAOException {
-        when(courseRepository.save(any(CourseEntity.class)))
-                .thenThrow(new DAOException("Database error"));
-
-        assertThrows(DAOException.class, () -> courseService.create(courseDto));
-    }
-
-    @Test
-    void getById_ShouldReturnCourse_WhenExists() throws DAOException {
+    void getById_ShouldReturnCourse_WhenExists() {
         when(courseRepository.findById(1L)).thenReturn(Optional.of(courseEntity));
 
         Optional<CourseDto> result = courseService.getByID(courseDto);
@@ -89,7 +81,7 @@ class CourseServiceImplTest {
     }
 
     @Test
-    void getById_ShouldReturnEmpty_WhenNotExists() throws DAOException {
+    void getById_ShouldReturnEmpty_WhenNotExists() {
         when(courseRepository.findById(1L)).thenReturn(Optional.empty());
 
         Optional<CourseDto> result = courseService.getByID(courseDto);
@@ -121,27 +113,7 @@ class CourseServiceImplTest {
     }
 
     @Test
-    void update_ShouldUpdateAndReturnCourse() throws DAOException {
-        when(courseRepository.save(any(CourseEntity.class))).thenReturn(courseEntity);
-
-        CourseDto result = courseService.update(courseDto);
-
-        assertNotNull(result);
-        assertEquals(courseDto.getName(), result.getName());
-        assertEquals(courseDto.getDescription(), result.getDescription());
-        verify(courseRepository).save(any(CourseEntity.class));
-    }
-
-    @Test
-    void update_ShouldThrowDAOException_WhenDaoFails() throws DAOException {
-        when(courseRepository.save(any(CourseEntity.class)))
-                .thenThrow(new DAOException("Database error"));
-
-        assertThrows(DAOException.class, () -> courseService.update(courseDto));
-    }
-
-    @Test
-    void delete_ShouldDeleteCourse() throws DAOException {
+    void delete_ShouldDeleteCourse() {
         doNothing().when(courseRepository).delete(any(CourseEntity.class));
 
         assertDoesNotThrow(() -> courseService.delete(courseDto));
@@ -149,15 +121,7 @@ class CourseServiceImplTest {
     }
 
     @Test
-    void delete_ShouldThrowDAOException_WhenDaoFails() throws DAOException {
-        doThrow(new DAOException("Database error"))
-                .when(courseRepository).delete(any(CourseEntity.class));
-
-        assertThrows(DAOException.class, () -> courseService.delete(courseDto));
-    }
-
-    @Test
-    void getAll_ShouldReturnAllCourses() throws DAOException {
+    void getAll_ShouldReturnAllCourses() {
         List<CourseEntity> courses = List.of(courseEntity);
         when(courseRepository.findAll()).thenReturn(courses);
 
@@ -171,12 +135,16 @@ class CourseServiceImplTest {
     }
 
     @Test
-    void getAll_ShouldReturnEmpty_WhenNoCourses() throws DAOException {
+    void getAll_ShouldReturnEmpty_WhenNoCourses() {
         when(courseRepository.findAll()).thenReturn(new ArrayList<>());
+        when(courseMapper.toDtoList(anyList())).thenReturn(new ArrayList<>());
 
         Optional<List<CourseDto>> result = courseService.getAll();
 
-        assertTrue(result.isEmpty());
+        assertTrue(result.isPresent());
+        assertTrue(result.get().isEmpty());
         verify(courseRepository).findAll();
+        verify(courseMapper).toDtoList(anyList());
     }
+
 }

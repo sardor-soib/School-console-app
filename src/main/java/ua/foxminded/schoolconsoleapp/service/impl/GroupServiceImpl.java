@@ -4,7 +4,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import ua.foxminded.schoolconsoleapp.dao.GroupRepository;
 import ua.foxminded.schoolconsoleapp.dao.entity.GroupEntity;
-import ua.foxminded.schoolconsoleapp.dao.exception.DAOException;
 import ua.foxminded.schoolconsoleapp.service.GroupService;
 import ua.foxminded.schoolconsoleapp.service.exception.DomainException;
 import ua.foxminded.schoolconsoleapp.service.mapper.GroupMapper;
@@ -28,39 +27,28 @@ public class GroupServiceImpl implements GroupService {
 
 
     @Override
-    public GroupDto create(GroupDto groupDto) {
+    public GroupDto save(GroupDto groupDto) {
         GroupEntity group = groupMapper.toEntity(groupDto);
         return groupMapper.toDto(groupRepository.save(group));
     }
 
     @Override
-    public Optional<GroupDto> getByID(GroupDto groupDto) throws DomainException {
-        return groupRepository.findById(groupDto.getId()).map(groupMapper::toDto);
+    public Optional<GroupDto> getByID(GroupDto groupDto) {
+        return groupRepository.findById(groupDto.id()).map(groupMapper::toDto);
     }
 
     @Override
-    public Optional<List<GroupDto>> findGroupsByStudentCount(int studentCount) throws DomainException {
-        try {
-            return groupRepository.findGroupsByStudentCount(studentCount).map(groupMapper::toDtoList);
-        } catch (DAOException e) {
-            throw new DomainException("Error retrieving groups by student count", e);
-        }
+    public Optional<List<GroupDto>> findGroupsByStudentCount(int studentCount) {
+        return groupRepository.findGroupsByStudentCount(studentCount).map(groupMapper::toDtoList);
     }
 
     @Override
     public Optional<List<GroupDto>> findByName(GroupDto groupDto) throws DomainException {
         try {
-            return groupRepository.findByName(groupDto.getName()).map(groupMapper::toDtoList);
+            return groupRepository.findByName(groupDto.name()).map(groupMapper::toDtoList);
         } catch (SQLException e) {
             throw new DomainException("Error finding group by name", e);
         }
-    }
-
-    @Override
-    public GroupDto update(GroupDto groupDto) throws DomainException {
-        GroupEntity group = groupMapper.toEntity(groupDto);
-        return groupMapper.toDto(groupRepository.save(group));
-
     }
 
     @Override

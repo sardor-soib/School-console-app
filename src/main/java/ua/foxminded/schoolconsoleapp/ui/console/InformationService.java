@@ -36,14 +36,14 @@ public class InformationService {
         }
 
         logger.info("Groups:");
-        resultGroups.forEach(group -> logger.info("{}", group.getName()));
+        resultGroups.forEach(group -> logger.info("{}", group.name()));
     }
 
     public static void printStudentResult(StudentDto studentDto) {
-        if (studentDto == null || studentDto.getId() == 0) {
+        if (studentDto == null || studentDto.id() == 0) {
             logger.info("Student not found");
         } else {
-            logger.info("Student: {} {} with ID: {}", studentDto.getFirstName(), studentDto.getLastName(), studentDto.getId());
+            logger.info("Student: {} {} with ID: {}", studentDto.firstName(), studentDto.lastName(), studentDto.id());
         }
     }
 
@@ -56,7 +56,7 @@ public class InformationService {
 
         logger.info("Students:");
         students.forEach(student ->
-                logger.info("{} {} {}", student.getId(), student.getFirstName(), student.getLastName())
+                logger.info("{} {} {}", student.id(), student.firstName(), student.lastName())
         );
     }
 

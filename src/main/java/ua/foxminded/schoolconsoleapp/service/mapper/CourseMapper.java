@@ -5,6 +5,8 @@ import ua.foxminded.schoolconsoleapp.dao.entity.CourseEntity;
 import ua.foxminded.schoolconsoleapp.service.EntityDtoMapper;
 import ua.foxminded.schoolconsoleapp.ui.dto.CourseDto;
 
+import java.util.List;
+
 @Component
 public class CourseMapper implements EntityDtoMapper<CourseEntity, CourseDto> {
 
@@ -24,6 +26,18 @@ public class CourseMapper implements EntityDtoMapper<CourseEntity, CourseDto> {
         entity.setName(dto.getName());
         entity.setDescription(dto.getDescription());
         return entity;
+    }
+
+    @Override
+    public List<CourseDto> toDtoList(List<CourseEntity> entities) {
+        return entities.stream()
+                .map(this::toDto).toList();
+    }
+
+    @Override
+    public List<CourseEntity> toEntityList(List<CourseDto> dtos) {
+        return dtos.stream()
+                .map(this::toEntity).toList();
     }
 }
 

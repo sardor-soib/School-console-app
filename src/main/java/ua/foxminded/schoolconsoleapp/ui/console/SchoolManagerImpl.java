@@ -101,22 +101,22 @@ public class SchoolManagerImpl implements SchoolManager {
                 InformationService.printStudentResult(newStudent);
             } else if (choice == 4) {
                 logger.info("Please enter the student ID to delete:");
-                int studentId = userInput.getNumber();
+                Long studentId = userInput.getNumberAsLong();
                 StudentDto studentDto = StudentDto.builder().id(studentId).build();
                 studentService.delete(studentDto);
                 logger.info("Student with ID {} deleted", studentId);
             } else if (choice == 5) {
                 logger.info("Please enter the student ID and course ID to assign:");
-                int studentId = userInput.getNumber();
-                int courseId = userInput.getNumber();
+                Long studentId = userInput.getNumberAsLong();
+                Long courseId = userInput.getNumberAsLong();
                 StudentDto studentDto = StudentDto.builder().id(studentId).build();
                 CourseDto courseDto = CourseDto.builder().id(courseId).build();
                 studentEnrollmentService.enrollToCourse(studentDto, courseDto);
                 logger.info("Student with ID {} added to course with ID {}", studentId, courseId);
             } else if (choice == 6) {
                 logger.info("Please enter the student ID and course ID to remove:");
-                int studentId = userInput.getNumber();
-                int courseId = userInput.getNumber();
+                Long studentId = userInput.getNumberAsLong();
+                Long courseId = userInput.getNumberAsLong();
                 StudentDto studentDto = StudentDto.builder().id(studentId).build();
                 CourseDto courseDto = CourseDto.builder().id(courseId).build();
                 studentEnrollmentService.unenrollFromCourse(studentDto, courseDto);

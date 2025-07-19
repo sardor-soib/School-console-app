@@ -12,7 +12,7 @@ public class CourseEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "course_id", nullable = false)
-    private int id;
+    private Long id;
 
     @Column(name = "course_name", nullable = false, unique = true)
     private String name;
@@ -27,17 +27,17 @@ public class CourseEntity {
     public CourseEntity() {
     }
 
-    public CourseEntity(int id, String name, String description) {
+    public CourseEntity(Long id, String name, String description) {
         this.id = id;
         this.name = name;
         this.description = description;
     }
 
-    public int getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(Long id) {
         this.id = id;
     }
 

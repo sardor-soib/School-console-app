@@ -11,7 +11,7 @@ public class CourseRowMapper implements RowMapper<CourseEntity> {
     @Override
     public CourseEntity mapRow(ResultSet rs, int rowNum) throws SQLException {
         CourseEntity course = new CourseEntity();
-        course.setId(rs.getInt("course_id"));
+        course.setId(rs.getLong("course_id"));
         course.setName(rs.getString("course_name"));
         course.setDescription(rs.getString("course_description"));
         return course;
