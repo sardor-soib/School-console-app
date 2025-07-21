@@ -12,10 +12,6 @@ import java.util.Random;
 
 public class TestDataProvider {
 
-    private TestDataProvider() {
-        throw new IllegalStateException("Utility class");
-    }
-
     private static final String[] firstNames = {
             "Alexander", "Sophia", "Benjamin", "Olivia", "William",
             "Emma", "James", "Ava", "Michael", "Isabella",
@@ -26,20 +22,20 @@ public class TestDataProvider {
             "Garcia", "Miller", "Davis", "Rodriguez", "Martinez",
             "Hernandez", "Lopez", "Gonzalez", "Wilson", "Anderson",
             "Thomas", "Taylor", "Moore", "Jackson", "Martin"};
-
     private static final List<String> groupNames = Arrays.asList(
             "AB-12", "CD-34", "EF-56", "GH-78", "IJ-90",
             "KL-21", "MN-43", "OP-65", "QR-87", "ST-09"
     );
-
     private static final List<String> courseNames = Arrays.asList(
             "Mathematics", "Physics", "Chemistry", "Biology", "History",
             "Geography", "Literature", "Computer Science", "Art", "Music"
     );
-
     private static final Random random = new Random();
-
     private static final Logger logger = LoggerFactory.getLogger(TestDataProvider.class);
+
+    private TestDataProvider() {
+        throw new IllegalStateException("Utility class");
+    }
 
     static List<StudentEntity> getTestStudents() {
         logger.trace("Generating test students data");

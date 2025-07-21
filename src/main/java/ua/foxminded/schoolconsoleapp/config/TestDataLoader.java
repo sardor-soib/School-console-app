@@ -16,13 +16,10 @@ import ua.foxminded.schoolconsoleapp.dao.StudentRepository;
 @Order(1)
 public class TestDataLoader implements ApplicationRunner {
 
-    private final StudentRepository studentRepository;
-
-    private final GroupRepository groupRepository;
-
-    private final CourseRepository courseRepository;
-
     private static final Logger logger = LoggerFactory.getLogger(TestDataLoader.class);
+    private final StudentRepository studentRepository;
+    private final GroupRepository groupRepository;
+    private final CourseRepository courseRepository;
 
 
     public TestDataLoader(StudentRepository studentRepository,

@@ -15,16 +15,21 @@ import ua.foxminded.schoolconsoleapp.ui.dto.CourseDto;
 import ua.foxminded.schoolconsoleapp.ui.dto.GroupDto;
 import ua.foxminded.schoolconsoleapp.ui.dto.StudentDto;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Random;
+import java.util.Set;
 
 @Service
 @Transactional
 public class StudentEnrollmentServiceImpl implements StudentEnrollmentService {
 
+    private static final Logger logger = LoggerFactory.getLogger(StudentEnrollmentServiceImpl.class);
     private final StudentRepository studentRepository;
     private final CourseRepository courseRepository;
     private final Random random = new Random();
-    private static final Logger logger = LoggerFactory.getLogger(StudentEnrollmentServiceImpl.class);
 
     @Autowired
     public StudentEnrollmentServiceImpl(StudentRepository studentRepository,
