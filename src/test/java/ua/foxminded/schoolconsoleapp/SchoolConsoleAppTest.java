@@ -10,7 +10,10 @@ import org.springframework.context.ConfigurableApplicationContext;
 import ua.foxminded.schoolconsoleapp.service.exception.DomainException;
 import ua.foxminded.schoolconsoleapp.ui.SchoolManager;
 
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class SchoolConsoleAppTest {

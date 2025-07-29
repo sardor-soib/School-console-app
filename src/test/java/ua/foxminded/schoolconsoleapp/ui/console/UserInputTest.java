@@ -1,10 +1,9 @@
-package ua.foxminded.schoolconsoleapp.ui;
+package ua.foxminded.schoolconsoleapp.ui.console;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import ua.foxminded.schoolconsoleapp.ui.console.UserInput;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;

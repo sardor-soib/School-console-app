@@ -1,54 +1,33 @@
 package ua.foxminded.schoolconsoleapp.ui.dto;
 
-import ua.foxminded.schoolconsoleapp.dao.entity.GroupEntity;
-
-/**
- * DTO for {@link GroupEntity}
- */
-public class GroupDto {
-    private final long id;
-    private final String name;
-
-    public GroupDto(Builder builder) {
-        this.id = builder.id;
-        this.name = builder.name;
+public record GroupDto(
+        Long id,
+        String name
+) {
+    public GroupDto() {
+        this(null, null);
     }
 
-    public static Builder builder() {
-        return new Builder();
-    }
-
-    public long getId() {
-        return id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    @Override
-    public String toString() {
-        return getClass().getSimpleName() + "(" +
-                "id = " + id + ", " +
-                "name = " + name + ")";
+    public static GroupDto.Builder builder() {
+        return new GroupDto.Builder();
     }
 
     public static class Builder {
-        private long id;
+        private Long id;
         private String name;
 
-        public Builder id(long id) {
+        public GroupDto.Builder id(Long id) {
             this.id = id;
             return this;
         }
 
-        public Builder name(String name) {
+        public GroupDto.Builder name(String name) {
             this.name = name;
             return this;
         }
 
         public GroupDto build() {
-            return new GroupDto(this);
+            return new GroupDto(id, name);
         }
     }
 }

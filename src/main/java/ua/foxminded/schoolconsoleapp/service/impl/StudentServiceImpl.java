@@ -31,42 +31,41 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     public StudentDto create(StudentDto studentDto) throws DAOException {
-        logger.trace("Creating student {}", studentDto.getId());
+        logger.trace("Creating student {}", studentDto.id());
         StudentEntity student = studentMapper.toEntity(studentDto);
         return studentMapper.toDto(studentRepository.save(student));
     }
 
     @Override
-    public Optional<StudentDto> getByID(StudentDto studentDto) throws DAOException {
-        logger.trace("Getting student {}", studentDto.getId());
-        return studentRepository.findById(studentDto.getId()).map(studentMapper::toDto);
+    public Optional<StudentDto> getByID(StudentDto studentDto) {
+        logger.trace("Getting student {}", studentDto.id());
+        return studentRepository.findById(studentDto.id()).map(studentMapper::toDto);
     }
 
     @Override
     public Optional<List<StudentDto>> findByName(StudentDto studentDto) throws DAOException {
-        logger.trace("Finding student by name {} {}", studentDto.getFirstName(), studentDto.getLastName());
-        return Optional
-                .of(studentMapper
-                        .toDtoList(studentRepository
-                                .findByName(studentDto.getFirstName(), studentDto.getLastName())));
+        logger.trace("Finding student by name {} {}", studentDto.firstName(), studentDto.lastName());
+        return Optional.of(studentMapper
+                .toDtoList(studentRepository
+                        .findByFirstNameAndLastName(studentDto.firstName(), studentDto.lastName())));
     }
 
     @Override
-    public Optional<List<StudentDto>> findByCourseName(CourseDto courseDto) throws DAOException {
+    public Optional<List<StudentDto>> findByCourseName(CourseDto courseDto) {
         logger.trace("Finding student by course name {}", courseDto.getName());
         return studentRepository.findByCourseName(courseDto.getName()).map(studentMapper::toDtoList);
     }
 
     @Override
-    public StudentDto update(StudentDto studentDto) throws DAOException {
-        logger.trace("Updating student {}", studentDto.getId());
+    public StudentDto update(StudentDto studentDto) {
+        logger.trace("Updating student {}", studentDto.id());
         StudentEntity student = studentMapper.toEntity(studentDto);
         return studentMapper.toDto(studentRepository.save(student));
     }
 
     @Override
     public void delete(StudentDto studentDto) throws DAOException {
-        logger.trace("Deleting student {}", studentDto.getId());
+        logger.trace("Deleting student {}", studentDto.id());
         studentRepository.delete(studentMapper.toEntity(studentDto));
     }
 

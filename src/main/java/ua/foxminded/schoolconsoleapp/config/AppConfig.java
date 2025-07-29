@@ -1,6 +1,7 @@
 package ua.foxminded.schoolconsoleapp.config;
 
 import com.zaxxer.hikari.HikariDataSource;
+import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
@@ -13,7 +14,8 @@ import javax.sql.DataSource;
 
 @Configuration
 @Profile("!test")
-@ComponentScan("ua.foxminded.schoolconsoleapp")
+@EntityScan(basePackages = "ua.foxminded.schoolconsoleapp.dao.entity")
+@ComponentScan(basePackages = "ua.foxminded.schoolconsoleapp")
 @EnableJpaRepositories(basePackages = "ua.foxminded.schoolconsoleapp.dao")
 public class AppConfig {
 

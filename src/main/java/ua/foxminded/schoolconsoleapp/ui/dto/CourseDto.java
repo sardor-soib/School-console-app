@@ -1,14 +1,13 @@
 package ua.foxminded.schoolconsoleapp.ui.dto;
 
-public class CourseDto {
-    private final int id;
-    private final String name;
-    private final String description;
+public record CourseDto(
+        Long id,
+        String name,
+        String description
 
-    private CourseDto(Builder builder) {
-        this.id = builder.id;
-        this.name = builder.name;
-        this.description = builder.description;
+) {
+    public CourseDto() {
+        this(null, null, null);
     }
 
     public static Builder builder() {
@@ -27,20 +26,12 @@ public class CourseDto {
         return description;
     }
 
-    @Override
-    public String toString() {
-        return getClass().getSimpleName() + "(" +
-                "id = " + id + ", " +
-                "name = " + name + ", " +
-                "description = " + description + ")";
-    }
-
     public static class Builder {
-        private int id;
+        private Long id;
         private String name;
         private String description;
 
-        public Builder id(int id) {
+        public Builder id(Long id) {
             this.id = id;
             return this;
         }
@@ -56,7 +47,7 @@ public class CourseDto {
         }
 
         public CourseDto build() {
-            return new CourseDto(this);
+            return new CourseDto(id, name, description);
         }
     }
 }

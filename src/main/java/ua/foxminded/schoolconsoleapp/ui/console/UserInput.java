@@ -33,14 +33,28 @@ public class UserInput {
         while (true) {
             if (scanner.hasNextInt()) {
                 int number = scanner.nextInt();
-                scanner.nextLine(); // Clear the newline character left in the input buffer
+                scanner.nextLine(); // Clear the newline character
                 return number;
             } else {
-                logger.error("Invalid input. Please enter a valid number.");
-                scanner.next(); // Clear the invalid input to avoid an infinite loop
+                logger.error("Invalid input. Please enter a valid integer number.");
+                scanner.next(); // Clear invalid input
             }
         }
     }
+
+    public Long getNumberAsLong() {
+        while (true) {
+            if (scanner.hasNextLong()) {
+                Long number = scanner.nextLong();
+                scanner.nextLine(); // Clear the newline character
+                return number;
+            } else {
+                logger.error("Invalid input. Please enter a valid long number.");
+                scanner.next(); // Clear invalid input
+            }
+        }
+    }
+
 
     public String getStringInput() {
         while (true) {

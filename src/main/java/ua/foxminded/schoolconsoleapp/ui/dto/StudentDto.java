@@ -1,59 +1,26 @@
 package ua.foxminded.schoolconsoleapp.ui.dto;
 
-import ua.foxminded.schoolconsoleapp.dao.entity.StudentEntity;
-
-/**
- * DTO for {@link StudentEntity}
- */
-public class StudentDto {
-    private final long id;
-    private final String firstName;
-    private final String lastName;
-    private final long groupId;
-
-    public StudentDto(Builder builder) {
-        this.id = builder.id;
-        this.firstName = builder.firstName;
-        this.lastName = builder.lastName;
-        this.groupId = builder.groupId;
+public record StudentDto(
+        Long id,
+        String firstName,
+        String lastName,
+        Long groupId
+) {
+    public StudentDto() {
+        this(null, null, null, null);
     }
 
     public static Builder builder() {
         return new Builder();
     }
 
-    public long getId() {
-        return id;
-    }
-
-    public String getFirstName() {
-        return firstName;
-    }
-
-    public String getLastName() {
-        return lastName;
-    }
-
-    public long getGroupId() {
-        return groupId;
-    }
-
-    @Override
-    public String toString() {
-        return getClass().getSimpleName() + "(" +
-                "id = " + id + ", " +
-                "firstName = " + firstName + ", " +
-                "lastName = " + lastName + ", " +
-                "groupId = " + groupId + ")";
-    }
-
     public static class Builder {
-        private long id;
+        private Long id;
         private String firstName;
         private String lastName;
-        private long groupId;
+        private Long groupId;
 
-        public Builder id(long id) {
+        public Builder id(Long id) {
             this.id = id;
             return this;
         }
@@ -68,13 +35,13 @@ public class StudentDto {
             return this;
         }
 
-        public Builder groupId(long groupId) {
+        public Builder groupId(Long groupId) {
             this.groupId = groupId;
             return this;
         }
 
         public StudentDto build() {
-            return new StudentDto(this);
+            return new StudentDto(id, firstName, lastName, groupId);
         }
     }
 }

@@ -1,10 +1,10 @@
-
 package ua.foxminded.schoolconsoleapp.service.impl;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ua.foxminded.schoolconsoleapp.dao.CourseRepository;
 import ua.foxminded.schoolconsoleapp.dao.StudentRepository;
 import ua.foxminded.schoolconsoleapp.dao.entity.CourseEntity;
@@ -15,15 +15,21 @@ import ua.foxminded.schoolconsoleapp.ui.dto.CourseDto;
 import ua.foxminded.schoolconsoleapp.ui.dto.GroupDto;
 import ua.foxminded.schoolconsoleapp.ui.dto.StudentDto;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Random;
+import java.util.Set;
 
 @Service
+@Transactional
 public class StudentEnrollmentServiceImpl implements StudentEnrollmentService {
 
+    private static final Logger logger = LoggerFactory.getLogger(StudentEnrollmentServiceImpl.class);
     private final StudentRepository studentRepository;
     private final CourseRepository courseRepository;
     private final Random random = new Random();
-    Logger logger = LoggerFactory.getLogger(StudentEnrollmentServiceImpl.class);
 
     @Autowired
     public StudentEnrollmentServiceImpl(StudentRepository studentRepository,
@@ -35,19 +41,11 @@ public class StudentEnrollmentServiceImpl implements StudentEnrollmentService {
     @Override
     public boolean isEnrolledToCourse(StudentDto studentDto, CourseDto courseDto) throws DomainException {
         try {
-            // Safe retrieval with proper error handling
-            StudentEntity student = studentRepository.findById(studentDto.getId())
-                    .orElseThrow(() -> new DomainException("Student not found with ID: " + studentDto.getId()));
-
-            CourseEntity course = courseRepository.findById(courseDto.getId())
-                    .orElseThrow(() -> new DomainException("Course not found with ID: " + courseDto.getId()));
-
-            // Check if student's courses contain the course
-            return student.getCourses().stream()
-                    .anyMatch(c -> c.getId() == course.getId());
-
-        } catch (DomainException e) {
-            throw e; // Re-throw domain exceptions as-is
+            logger.trace("Checking if student {} is assigned to course {}", studentDto.id(), courseDto.getId());
+            return studentRepository.findById(studentDto.id())
+                    .map(entity -> entity.getCourses().stream()
+                            .anyMatch(course -> course.getId().equals(courseDto.getId())))
+                    .orElse(false);
         } catch (Exception e) {
             throw new DomainException("Error checking if student is assigned to course", e);
         }
@@ -56,24 +54,20 @@ public class StudentEnrollmentServiceImpl implements StudentEnrollmentService {
     @Override
     public void enrollToCourse(StudentDto studentDto, CourseDto courseDto) throws DomainException {
         try {
-            // Check if already assigned
             if (isEnrolledToCourse(studentDto, courseDto)) {
-                logger.trace("Student {} is already assigned to course {}", studentDto.getId(), courseDto.getId());
+                logger.trace("Student {} is already assigned to course {}", studentDto.id(), courseDto.getId());
                 return;
             }
 
-            // Get managed entities
-            StudentEntity student = studentRepository.findById(studentDto.getId())
+            StudentEntity student = studentRepository.findById(studentDto.id())
                     .orElseThrow(() -> new DomainException("Student not found"));
             CourseEntity course = courseRepository.findById(courseDto.getId())
                     .orElseThrow(() -> new DomainException("Course not found"));
 
-            // Add course to student's courses
             student.getCourses().add(course);
             studentRepository.save(student);
 
-            logger.trace("Student {} enrolled to course {}", studentDto.getId(), courseDto.getId());
-
+            logger.trace("Student {} enrolled to course {}", studentDto.id(), courseDto.getId());
         } catch (Exception e) {
             throw new DomainException("Failed to assign student to course", e);
         }
@@ -82,23 +76,20 @@ public class StudentEnrollmentServiceImpl implements StudentEnrollmentService {
     @Override
     public void unenrollFromCourse(StudentDto studentDto, CourseDto courseDto) throws DomainException {
         try {
-            // Check if actually assigned
             if (!isEnrolledToCourse(studentDto, courseDto)) {
-                logger.trace("Student {} is not assigned to course {}", studentDto.getId(), courseDto.getId());
+                logger.trace("Student {} is not assigned to course {}", studentDto.id(), courseDto.getId());
                 return;
             }
 
-            // Get managed entities
-            StudentEntity student = studentRepository.findById(studentDto.getId())
+            StudentEntity student = studentRepository.findById(studentDto.id())
                     .orElseThrow(() -> new DomainException("Student not found"));
             CourseEntity course = courseRepository.findById(courseDto.getId())
                     .orElseThrow(() -> new DomainException("Course not found"));
 
-            // Remove course from student's courses
             student.getCourses().remove(course);
             studentRepository.save(student);
 
-            logger.trace("Student {} unenrolled from course {}", studentDto.getId(), courseDto.getId());
+            logger.trace("Student {} unenrolled from course {}", studentDto.id(), courseDto.getId());
         } catch (Exception e) {
             throw new DomainException("Failed to unassign student from course", e);
         }
@@ -107,9 +98,10 @@ public class StudentEnrollmentServiceImpl implements StudentEnrollmentService {
     @Override
     public boolean isEnrolledToGroup(StudentDto studentDto, GroupDto groupDto) throws DomainException {
         try {
-            StudentEntity student = studentRepository.findById(studentDto.getId())
-                    .orElse(null);
-            return student != null && student.getGroupId() == groupDto.getId();
+            logger.trace("Checking if student {} is assigned to group {}", studentDto.id(), groupDto.id());
+            return studentRepository.findById(studentDto.id())
+                    .map(student -> Objects.equals(student.getGroupId(), groupDto.id()))
+                    .orElse(false);
         } catch (Exception e) {
             throw new DomainException("Error checking if student is assigned to group", e);
         }
@@ -119,19 +111,17 @@ public class StudentEnrollmentServiceImpl implements StudentEnrollmentService {
     public void enrollToGroup(StudentDto studentDto, GroupDto groupDto) throws DomainException {
         try {
             if (isEnrolledToGroup(studentDto, groupDto)) {
-                logger.trace("Student {} is already assigned to group {}", studentDto.getId(), groupDto.getId());
+                logger.trace("Student {} is already assigned to group {}", studentDto.id(), groupDto.id());
                 return;
             }
 
-            // Get managed entities
-            StudentEntity student = studentRepository.findById(studentDto.getId())
+            StudentEntity student = studentRepository.findById(studentDto.id())
                     .orElseThrow(() -> new DomainException("Student not found"));
 
-            // Set group for student
-            student.setGroupId(groupDto.getId());
+            student.setGroupId(groupDto.id());
             studentRepository.save(student);
 
-            logger.trace("Student {} enrolled to group {}", studentDto.getId(), groupDto.getId());
+            logger.trace("Student {} enrolled to group {}", studentDto.id(), groupDto.id());
         } catch (Exception e) {
             throw new DomainException("Error assigning student to group", e);
         }
@@ -143,14 +133,12 @@ public class StudentEnrollmentServiceImpl implements StudentEnrollmentService {
             throw new DomainException("Students is not initialized");
         }
 
-        logger.trace("Assigning students to courses");
-        CourseDto courseDto;
         try {
             for (StudentDto studentDto : students) {
                 Set<CourseDto> enrolledCourses = new HashSet<>();
                 int courseCount = random.nextInt(3) + 1; // Random number of courses between 1 and 3
                 for (int i = 0; i < courseCount; i++) {
-                    courseDto = courses.get(random.nextInt(courses.size()));
+                    CourseDto courseDto = courses.get(random.nextInt(courses.size()));
                     if (!enrolledCourses.contains(courseDto)) {
                         enrollToCourse(studentDto, courseDto);
                         enrolledCourses.add(courseDto);
@@ -158,7 +146,7 @@ public class StudentEnrollmentServiceImpl implements StudentEnrollmentService {
                 }
             }
             logger.trace("Students assigned to courses");
-        } catch (DomainException e) {
+        } catch (Exception e) {
             throw new DomainException("Error assigning students to courses", e);
         }
     }
@@ -168,7 +156,6 @@ public class StudentEnrollmentServiceImpl implements StudentEnrollmentService {
         List<StudentDto> studentsCopy = new ArrayList<>(students);
         List<GroupDto> groupsCopy = new ArrayList<>(groups);
 
-        logger.trace("Enrolling students to groups");
         try {
             while (studentsCopy.size() > 10 && !groupsCopy.isEmpty()) {
                 int limit = random.nextInt(21) + 10; // Random limit between 10 and 30
@@ -177,7 +164,7 @@ public class StudentEnrollmentServiceImpl implements StudentEnrollmentService {
                 List<StudentDto> studentsToAssign = new ArrayList<>(studentsCopy.subList(0, batchSize));
                 GroupDto groupDto = groupsCopy.get(random.nextInt(groupsCopy.size()));
 
-                logger.trace("Enrolling {} students to group {}", studentsToAssign.size(), groupDto.getId());
+                logger.trace("Enrolling {} students to group {}", studentsToAssign.size(), groupDto.id());
                 for (StudentDto studentDto : studentsToAssign) {
                     enrollToGroup(studentDto, groupDto);
                 }
@@ -185,7 +172,7 @@ public class StudentEnrollmentServiceImpl implements StudentEnrollmentService {
                 groupsCopy.remove(groupDto);
             }
             logger.trace("Students enrolled to groups");
-        } catch (DomainException e) {
+        } catch (Exception e) {
             throw new DomainException("Error enrolling students to groups", e);
         }
     }

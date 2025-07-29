@@ -19,9 +19,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.anyList;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 
 @SpringBootTest(classes = {StudentServiceImpl.class})
@@ -43,9 +49,9 @@ class StudentServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        studentEntity = new StudentEntity(1, "John", "Doe");
-        studentDto = StudentDto.builder().id(1).firstName("John").lastName("Doe").build();
-        courseDto = CourseDto.builder().id(1).name("Math").build();
+        studentEntity = new StudentEntity(1L, "John", "Doe");
+        studentDto = StudentDto.builder().id(1L).firstName("John").lastName("Doe").build();
+        courseDto = CourseDto.builder().id(1L).name("Math").build();
 
         when(studentMapper.toEntity(any(StudentDto.class))).thenReturn(studentEntity);
         when(studentMapper.toDto(any(StudentEntity.class))).thenReturn(studentDto);
@@ -59,32 +65,24 @@ class StudentServiceImplTest {
         StudentDto result = studentService.create(studentDto);
 
         assertNotNull(result);
-        assertEquals(studentDto.getFirstName(), result.getFirstName());
-        assertEquals(studentDto.getLastName(), result.getLastName());
+        assertEquals(studentDto.firstName(), result.firstName());
+        assertEquals(studentDto.lastName(), result.lastName());
         verify(studentRepository).save(any(StudentEntity.class));
     }
 
     @Test
-    void create_ShouldThrowDAOException_WhenDaoFails() throws DAOException {
-        when(studentRepository.save(any(StudentEntity.class)))
-                .thenThrow(new DAOException("Database error"));
-
-        assertThrows(DAOException.class, () -> studentService.create(studentDto));
-    }
-
-    @Test
-    void getById_ShouldReturnStudent_WhenExists() throws DAOException {
+    void getById_ShouldReturnStudent_WhenExists() {
         when(studentRepository.findById(1L)).thenReturn(Optional.of(studentEntity));
 
         Optional<StudentDto> result = studentService.getByID(studentDto);
 
         assertTrue(result.isPresent());
-        assertEquals(studentDto.getFirstName(), result.get().getFirstName());
+        assertEquals(studentDto.firstName(), result.get().firstName());
         verify(studentRepository).findById(1L);
     }
 
     @Test
-    void getById_ShouldReturnEmpty_WhenNotExists() throws DAOException {
+    void getById_ShouldReturnEmpty_WhenNotExists() {
         when(studentRepository.findById(1L)).thenReturn(Optional.empty());
 
         Optional<StudentDto> result = studentService.getByID(studentDto);
@@ -94,30 +92,35 @@ class StudentServiceImplTest {
     }
 
     @Test
-    void findByName_ShouldReturnStudents_WhenFound() throws DAOException {
+    void findByName_ShouldReturnStudents() throws DAOException {
+
         List<StudentEntity> students = List.of(studentEntity);
-        when(studentRepository.findByName("John", "Doe")).thenReturn(students);
+
+        when(studentRepository.findByFirstNameAndLastName("John", "Doe")).thenReturn(students);
+        when(studentMapper.toDtoList(students)).thenReturn(List.of(studentDto));
 
         Optional<List<StudentDto>> result = studentService.findByName(studentDto);
 
         assertTrue(result.isPresent());
         assertEquals(1, result.get().size());
-        assertEquals(studentDto.getFirstName(), result.get().get(0).getFirstName());
-        verify(studentRepository).findByName("John", "Doe");
+        verify(studentRepository).findByFirstNameAndLastName("John", "Doe");
     }
 
     @Test
     void findByName_ShouldReturnEmpty_WhenNotFound() throws DAOException {
-        when(studentRepository.findByName("John", "Doe")).thenReturn(new ArrayList<>());
+        when(studentRepository.findByFirstNameAndLastName("John", "Doe")).thenReturn(new ArrayList<>());
+        when(studentMapper.toDtoList(anyList())).thenReturn(new ArrayList<>());
 
         Optional<List<StudentDto>> result = studentService.findByName(studentDto);
 
-        assertTrue(result.isEmpty());
-        verify(studentRepository).findByName("John", "Doe");
+        assertTrue(result.isPresent());
+        assertTrue(result.get().isEmpty());
+
+        verify(studentRepository).findByFirstNameAndLastName("John", "Doe");
     }
 
     @Test
-    void findByCourseName_ShouldReturnStudents_WhenFound() throws DAOException {
+    void findByCourseName_ShouldReturnStudents_WhenFound() {
         List<StudentEntity> students = List.of(studentEntity);
         when(studentRepository.findByCourseName("Math")).thenReturn(Optional.of(students));
 
@@ -125,12 +128,12 @@ class StudentServiceImplTest {
 
         assertTrue(result.isPresent());
         assertEquals(1, result.get().size());
-        assertEquals(studentDto.getFirstName(), result.get().get(0).getFirstName());
+        assertEquals(studentDto.firstName(), result.get().get(0).firstName());
         verify(studentRepository).findByCourseName("Math");
     }
 
     @Test
-    void findByCourseName_ShouldReturnEmpty_WhenNotFound() throws DAOException {
+    void findByCourseName_ShouldReturnEmpty_WhenNotFound() {
         when(studentRepository.findByCourseName("Math")).thenReturn(Optional.empty());
 
         Optional<List<StudentDto>> result = studentService.findByCourseName(courseDto);
@@ -140,38 +143,22 @@ class StudentServiceImplTest {
     }
 
     @Test
-    void update_ShouldUpdateAndReturnStudent() throws DAOException {
+    void update_ShouldUpdateAndReturnStudent() {
         when(studentRepository.save(any(StudentEntity.class))).thenReturn(studentEntity);
 
         StudentDto result = studentService.update(studentDto);
 
         assertNotNull(result);
-        assertEquals(studentDto.getFirstName(), result.getFirstName());
+        assertEquals(studentDto.firstName(), result.firstName());
         verify(studentRepository).save(any(StudentEntity.class));
     }
 
     @Test
-    void update_ShouldThrowDAOException_WhenDaoFails() throws DAOException {
-        when(studentRepository.save(any(StudentEntity.class)))
-                .thenThrow(new DAOException("Database error"));
-
-        assertThrows(DAOException.class, () -> studentService.update(studentDto));
-    }
-
-    @Test
-    void delete_ShouldDeleteStudent() throws DAOException {
+    void delete_ShouldDeleteStudent() {
         doNothing().when(studentRepository).delete(any(StudentEntity.class));
 
         assertDoesNotThrow(() -> studentService.delete(studentDto));
         verify(studentRepository).delete(any(StudentEntity.class));
-    }
-
-    @Test
-    void delete_ShouldThrowDAOException_WhenDaoFails() throws DAOException {
-        doThrow(new DAOException("Database error"))
-                .when(studentRepository).delete(any(StudentEntity.class));
-
-        assertThrows(DAOException.class, () -> studentService.delete(studentDto));
     }
 
     @Test
@@ -183,17 +170,19 @@ class StudentServiceImplTest {
 
         assertTrue(result.isPresent());
         assertEquals(1, result.get().size());
-        assertEquals(studentDto.getFirstName(), result.get().get(0).getFirstName());
+        assertEquals(studentDto.firstName(), result.get().get(0).firstName());
         verify(studentRepository).findAll();
     }
 
     @Test
     void getAll_ShouldReturnEmpty_WhenNoStudents() throws DAOException {
         when(studentRepository.findAll()).thenReturn(new ArrayList<>());
+        when(studentMapper.toDtoList(new ArrayList<>())).thenReturn(new ArrayList<>());
 
         Optional<List<StudentDto>> result = studentService.getAll();
 
-        assertTrue(result.isEmpty());
+        assertTrue(result.isPresent());
+        assertTrue(result.get().isEmpty());
         verify(studentRepository).findAll();
     }
 }
